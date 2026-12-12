@@ -102,7 +102,7 @@ function isoActor(id, face, step, gear, player = false) {
     oval(0, 0, 12, 4, '#ffd784');
     oval(0, 0, 10, 3, '#375458');
   }
-  person(id, 0, 0, face, step, gear, 1.58);
+  wardActor(id, face, step, gear);
 }
 function stageItem(queue, x, y, draw, order = 0) {
   const [u, v] = project(x, y);
@@ -116,6 +116,16 @@ function paintStage(queue) {
     item.draw();
     ctx.restore();
   }
+}
+// Repaint only the player at partial opacity over occluding scenery.
+// Unobstructed pixels match the first pass, leaving the walls unchanged.
+function showThrough(x, y, id, face, phase, gear = 0) {
+  const [u, v] = project(x, y);
+  ctx.save();
+  ctx.translate(round(u), round(v));
+  ctx.globalAlpha = 0.58;
+  wardActor(id, face, phase, gear);
+  ctx.restore();
 }
 function wallPanel(axis, windowed = false) {
   if (axis === 'west') ctx.scale(-1, 1);

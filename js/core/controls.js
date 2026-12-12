@@ -46,12 +46,20 @@ function keyboard(e) {
   if (e.repeat) return;
   if (view === 'inquiry') {
     if (!inquiry.card && d) {
-      const [dx, dy] = directions[d],
-        q = inquiry;
-      if (townPassable(q.x + dx, q.y + dy)) {
-        q.target = null;
-        q.route = [[q.x + dx, q.y + dy]];
-        q.last = t;
+      held = held.filter((key) => key !== d).concat(d);
+      steerTown(d);
+      return;
+    }
+    if (!inquiry.card && k === 'KeyE') {
+      const q = inquiry;
+      if (q.place === 'street') {
+        const door = addresses.find((d) => Math.abs(d.x - q.x) + Math.abs(d.y - q.y) <= 2);
+        if (door) streetRoute(door.place);
+      } else {
+        const i = townPlans[q.place].findIndex(
+          ([a, b]) => Math.abs(a - q.x) + Math.abs(b - q.y) === 1,
+        );
+        if (i >= 0) walkToSpot(i);
       }
       return;
     }

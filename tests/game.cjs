@@ -170,3 +170,4 @@ console.log('Passed Night Dash and cell gallery tests');
 
 require('./investigation.cjs');
 require('./maps.cjs');
+require('./movement.cjs');

@@ -16,7 +16,7 @@ Download the repository using **Code → Download ZIP**, extract it and open **i
 
 | Folder | What lives there |
 | --- | --- |
-| [js/art](js/art/) | [Cast and animation](js/art/characters.js), [projection and lighting](js/art/isometric.js), [bench equipment](js/art/fixtures.js), [blood cells](js/art/blood-cells.js), [town interiors](js/art/town.js), [street facades](js/art/streets.js) and [cutaways](js/art/story-panels.js) |
+| [js/art](js/art/) | [Cast](js/art/characters.js), [walking sprites](js/art/ward-actors.js), [portraits](js/art/dialogue.js), [patient bed](js/art/patient-bed.js), [projection and lighting](js/art/isometric.js), [bench equipment](js/art/fixtures.js), [blood cells](js/art/blood-cells.js), [town interiors](js/art/town.js), [street facades](js/art/streets.js) and [cutaways](js/art/story-panels.js) |
 | [js/hospital](js/hospital/) | Floor plan, pathfinding, access rules and scene composition |
 | [js/story](js/story/) | Clinical cases, shift progression, evidence and location actions. Contains spoilers. |
 | [js/investigation](js/investigation/) | Walking, interaction, puzzles and the finale |

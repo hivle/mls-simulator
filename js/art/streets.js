@@ -68,7 +68,8 @@ function facade(place, section, day) {
 function streetRoute(place) {
   const door = addresses.find((d) => d.place === place);
   const route = townRoute(door.x, door.y);
-  if (route) Object.assign(inquiry, { walk: null, route, target: place, last: t });
+  held = [];
+  setTownRoute(route, place);
 }
 function drawStreet() {
   const q = inquiry,
@@ -118,8 +119,6 @@ function drawStreet() {
     for (let dx = -2; dx <= 2; dx++)
       for (let dy = -4; dy <= -1; dy++) {
         stageItem(queue, d.x + dx, d.y + dy, () => {
-          if (a + b < d.x + d.y + dx + dy && Math.abs(d.x + dx - d.y - dy - a + b) < 1.6)
-            ctx.globalAlpha = 0.22;
           if (dy === -1) facade(d.place, dx, day);
           else
             block(
@@ -135,14 +134,9 @@ function drawStreet() {
       }
   }
   for (const [x, y] of q.route) diamond(...project(x, y), gold, 4);
-  stageItem(
-    queue,
-    a,
-    b,
-    () => isoActor(q.hero, q.face, q.walk && !reduced ? Math.floor(anim / 95) % 4 : 0, 0, true),
-    1,
-  );
+  stageItem(queue, a, b, () => isoActor(q.hero, q.face, q.walk?.[3] ?? null, 0, true), 1);
   paintStage(queue);
+  showThrough(a, b, q.hero, q.face, q.walk?.[3] ?? null);
   ctx.restore();
   for (const d of addresses) {
     const [u, v] = project(d.x, d.y),

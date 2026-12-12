@@ -48,16 +48,6 @@ function isoFixture(art, index = 0) {
       for (let i = 0; i < 3; i++) block(-0.19, 0.4, 36 + i * 3, 0.44, 0.02, 1, mid, mid);
       if (art === 'fridge') block(0.11, 0.4, 24, 0.22, 0.02, 6, sea, sea);
       return;
-    case 'bed':
-      block(-0.5, -0.5, 0, 1, 1, 10, steel);
-      block(-0.5, -0.5, 10, 1, 1, 6, index === 0 ? white : '#81b2cb');
-      if (!index) {
-        ctx.save();
-        ctx.translate(0, -28);
-        avatar(S.caseId ? 7 : 6, 0, -4, 1);
-        ctx.restore();
-      }
-      return;
   }
   block(-0.48, -0.41, 0, 0.96, 0.82, 20, '#577f91', '#2a5f73', '#1a374f');
   for (let i = 0; i < 2; i++) {

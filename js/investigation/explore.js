@@ -25,10 +25,12 @@ function openInquiry(hero) {
       hero
         ? 'Jo, someone copied a signature onto a trial summary. Dana has alerted the safety team. Can you compare the records with me in Quality?'
         : 'Alex, remember Mira from university? Her sister filed a missing person report. She left a note in the print tray. Come up to Hematology.',
+      [],
+      hero ? 3 : 2,
     );
 }
-function storyCard(title, body, options = []) {
-  inquiry.card = { type: 'story', title, body, options };
+function storyCard(title, body, options = [], speaker = null) {
+  inquiry.card = { type: 'story', title, body, options, speaker };
   focusId = '';
 }
 function leaveOverlay() {
@@ -40,6 +42,12 @@ function leaveOverlay() {
     go('title');
   }
 }
+function cancelTownWalk() {
+  held = [];
+  inquiry.walk = null;
+  inquiry.route = [];
+  inquiry.target = null;
+}
 function switchLead() {
   const other = 1 - inquiry.hero;
   if (!save.best[other]) {
@@ -47,12 +55,10 @@ function switchLead() {
     go('choose');
     return;
   }
-  inquiry.walk = null;
-  inquiry.route = [];
+  cancelTownWalk();
   inquiry.hero = other;
   save.lastLead = other;
   choice = selected = other;
-  inquiry.target = null;
   inquiry.card = null;
   checkpoint();
 }
@@ -71,6 +77,8 @@ function travel(place) {
 }
 function townPassable(x, y) {
   const q = inquiry;
+  if (q.place !== 'street' && found('meet') && !found('victory') && x === 10 && y === 9)
+    return false;
   if (q.place === 'street')
     return x > 0 && y > 0 && x < streetWidth - 1 && y < streetHeight - 1 && !streetFeature(x, y);
   return (
@@ -82,10 +90,34 @@ function townPassable(x, y) {
     !townPlans[q.place].some(([i, j]) => x === i && y === j)
   );
 }
-function townRoute(x, y, range = 0) {
+// Finish the current step before redirecting. This avoids snapping back
+// to the previous tile on a second tap or a quick change of direction.
+function townOrigin() {
+  const q = inquiry;
+  return q.walk ? q.route[0] : [q.x, q.y];
+}
+function setTownRoute(route, target = null) {
+  if (!route) return;
+  const q = inquiry;
+  if (q.walk) route.unshift(q.route[0]);
+  else q.last = t;
+  q.route = route;
+  q.target = target;
+  if (reduced) moveInquiry();
+}
+function steerTown(dir) {
   const q = inquiry,
-    queue = [[q.x, q.y, []]],
-    seen = new Set([q.y * streetWidth + q.x]);
+    [a, b] = townOrigin(),
+    [dx, dy] = directions[dir];
+  const x = a + dx,
+    y = b + dy;
+  if (!q.walk) q.face = dir;
+  setTownRoute(townPassable(x, y) ? [[x, y]] : []);
+}
+function townRoute(x, y, range = 0) {
+  const [startX, startY] = townOrigin(),
+    queue = [[startX, startY, []]],
+    seen = new Set([startY * streetWidth + startX]);
   for (const [a, b, route] of queue) {
     if (Math.abs(x - a) + Math.abs(y - b) <= range) return route;
     for (const [dx, dy] of Object.values(directions)) {
@@ -103,9 +135,8 @@ function townRoute(x, y, range = 0) {
 function walkToSpot(i) {
   const [x, y] = townPlans[inquiry.place][i];
   const route = townRoute(x, y, 1);
-  if (!route) return;
-  Object.assign(inquiry, { target: i, route, last: t, walk: null });
-  if (reduced) moveInquiry();
+  held = [];
+  setTownRoute(route, i);
 }
 function tapTown(px, py) {
   const [x, y] = worldAt(px, py).map(round);
@@ -117,24 +148,30 @@ function tapTown(px, py) {
   const spot = townPlans[q.place]?.findIndex(([i, j]) => x === i && y === j) ?? -1;
   if (spot >= 0) return walkToSpot(spot);
   const route = townRoute(x, y);
-  if (route) Object.assign(q, { route, target: null, last: t, walk: null });
+  held = [];
+  setTownRoute(route);
 }
 function moveInquiry() {
   const q = inquiry;
-  if (q.card) return;
+  if (q.card) {
+    held = [];
+    q.last = t - (q.walk?.[2] ?? 0) * walkDuration;
+    return;
+  }
+  if (!q.route.length && held.length && !reduced) steerTown(held.at(-1));
   while (q.route.length) {
     const [x, y] = q.route[0],
-      f = reduced ? 1 : clamp((t - q.last) / 116, 0, 1);
+      f = reduced ? 1 : clamp((t - q.last) / walkDuration, 0, 1);
     q.face = x > q.x ? 'right' : x < q.x ? 'left' : y < q.y ? 'up' : 'down';
     if (f < 1) {
-      q.walk = [q.x + (x - q.x) * f, q.y + (y - q.y) * f];
+      q.walk = [q.x + (x - q.x) * f, q.y + (y - q.y) * f, f, stridePhase(q.x, q.y, f)];
       return;
     }
     q.walk = null;
     q.x = x;
     q.y = y;
     q.route.shift();
-    q.last += 116;
+    q.last += walkDuration;
   }
   if (q.target !== null) {
     if (q.place === 'street') {
@@ -143,6 +180,8 @@ function moveInquiry() {
       if (restricted(place)) return storyCard('Access pending', leadHint());
       return travel(place);
     }
+    const [sx, sy] = townPlans[q.place][q.target];
+    q.face = sx > q.x ? 'right' : sx < q.x ? 'left' : sy > q.y ? 'down' : 'up';
     const action = activeSpots()[q.target][1];
     q.target = null;
     action();
@@ -213,7 +252,12 @@ function inquiryOverlay() {
     );
     if (memory) drawMemory(memory, cx, y + 41);
     const start = y + (memory ? 123 : 55);
-    const used = paragraph(c.body, x + 15, start, w - 30, ink, 1, 'left', 3);
+    const inset = c.speaker != null && !memory ? 84 : 0;
+    if (inset) {
+      speakerPortrait(c.speaker, x + 14, start, 72, 84, true);
+      center(cast[c.speaker][0], x + 50, start + 92, jade);
+    }
+    const used = paragraph(c.body, x + 15 + inset, start, w - 30 - inset, ink, 1, 'left', 3);
     const extraText = {
       victory:
         'See Dana in Quality and Mira at the cafe. Read your letters before opening the parcel.',
@@ -262,6 +306,7 @@ function drawInquiry() {
   right(save.clues.length + (save.clues.length === 1 ? ' clue' : ' clues'), W - 10, H - 46, gold);
   paragraph(leadHint(), 10, H - 30, W - 20, paper, 1, 'left', 2);
   if (q.card) {
+    held = [];
     buttons = [];
     inquiryOverlay();
   }

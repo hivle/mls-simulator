@@ -102,7 +102,7 @@ function step(dir) {
     if (['D', 'G'].includes(tile(x, y))) notify(hintsForDoor());
     return;
   }
-  motion = { x: S.x, y: S.y, start: t, duration: reduced ? 76 : 135 };
+  motion = { x: S.x, y: S.y, start: t, duration: reduced ? 76 : walkDuration };
   S.x = x;
   S.y = y;
 }

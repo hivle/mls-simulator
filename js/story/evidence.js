@@ -111,7 +111,12 @@ function collect(key) {
     chime('good');
   }
   const [title, body] = evidence[key];
-  storyCard(title, body);
+  storyCard(
+    title,
+    body,
+    [],
+    { note: 2, hold: 3, dana: 4, reunion: 10, token: 13, escape: 12 }[key],
+  );
 }
 const leads = [
   [

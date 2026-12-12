@@ -201,8 +201,6 @@ function drawTown() {
       const prop = q.props.get(y * townWidth + x);
       if (prop)
         stageItem(queue, x, y, () => {
-          if (Math.abs(x - y - a + b) < 1 && x + y > a + b && x + y < a + b + 4)
-            ctx.globalAlpha = 0.46;
           castShadow();
           townProp(prop, x);
         });
@@ -210,8 +208,8 @@ function drawTown() {
   for (const [i, [x, y, kind]] of plan.entries()) {
     const npc = spots[i][2];
     stageItem(queue, x, y, () => {
-      if (npc !== undefined) isoActor(npc, 'left', 0, 0);
-      else if (q.place === 'depot' && i === 1 && found('witness')) isoActor(10, 'left', 0, 0);
+      if (npc !== undefined) isoActor(npc, 'down', null, 0);
+      else if (q.place === 'depot' && i === 1 && found('witness')) isoActor(10, 'down', null, 0);
       else {
         castShadow();
         townProp(kind || 'coffee', x);
@@ -220,16 +218,11 @@ function drawTown() {
     });
   }
   if (found('meet') && !morning)
-    stageItem(queue, 10, 9, () => isoActor(1 - q.hero, 'left', 0, 0));
-  stageItem(
-    queue,
-    a,
-    b,
-    () => isoActor(q.hero, q.face, q.walk && !reduced ? Math.floor(anim / 95) % 4 : 0, 0, true),
-    1,
-  );
+    stageItem(queue, 10, 9, () => isoActor(1 - q.hero, 'down', null, 0));
+  stageItem(queue, a, b, () => isoActor(q.hero, q.face, q.walk?.[3] ?? null, 0, true), 1);
   for (const [x, y] of q.route) diamond(...project(x, y), gold, 4);
   paintStage(queue);
+  showThrough(a, b, q.hero, q.face, q.walk?.[3] ?? null);
   ctx.restore();
   if (outdoor && !morning && !reduced)
     for (let i = 0; i < 60; i++) {

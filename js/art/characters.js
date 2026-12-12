@@ -335,13 +335,3 @@ function avatar(id, x, y, s = 2, gear = 0) {
   person(id, x, y + 54 * s, 'down', 0, gear, 1.5 * s);
   ctx.restore();
 }
-function portrait(id, x, y, w, h, scale, talking = false) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(x, y, w, h);
-  ctx.clip();
-  rect(x, y, w, h, '#9ebfd6');
-  const zoom = Math.min(w / 11, h / 14);
-  person(id, x + w / 2, y + 36 * zoom + 2, 'down', 0, id === 9 ? 3 : 0, zoom, talking);
-  ctx.restore();
-}

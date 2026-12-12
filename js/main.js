@@ -45,8 +45,8 @@ function render() {
 }
 let lastFrame = -100;
 function loop(now) {
-  // Render at 30 FPS and sleep on static menus. Input handlers redraw immediately.
-  if (now - lastFrame >= 32) {
+  // Use the display cadence for walking and sleep on static menus. Input handlers redraw immediately.
+  if (now - lastFrame >= (motion || (view === 'inquiry' && inquiry.route.length) ? 14 : 32)) {
     lastFrame = now;
     t = now;
     anim = reduced ? 0 : t;
@@ -106,11 +106,13 @@ window.addEventListener('keyup', (e) => {
 window.addEventListener('blur', () => {
   stopWalk();
   padPointer = null;
+  if (view === 'inquiry') cancelTownWalk();
   checkpoint();
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     stopWalk();
+    if (view === 'inquiry') cancelTownWalk();
     checkpoint();
   }
 });

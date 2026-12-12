@@ -57,7 +57,7 @@ function load(width, height, storage = {}) {
   const context = vm.createContext(sandbox);
   const run = (src) => vm.runInContext(src, context, { filename: 'game.js' });
   run(source);
-  function tick(ms = 180) {
+  function tick(ms = 280) {
     frame((now += ms));
   }
   function key(code) {

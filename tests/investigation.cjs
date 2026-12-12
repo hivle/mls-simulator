@@ -12,7 +12,7 @@ function playMystery(w, h) {
   };
   function inspect(name) {
     press(name);
-    for (let i = 0; i < 24 && !run('inquiry.card'); i++) game.tick(80);
+    for (let i = 0; i < 50 && !run('inquiry.card'); i++) game.tick(80);
     assert.ok(run('inquiry.card'), name);
   }
   function verify(key) {

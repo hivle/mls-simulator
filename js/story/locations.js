@@ -12,7 +12,13 @@ function task(key, lead, requirements, puzzle = false) {
   else collect(key);
 }
 function witness(title, body) {
-  return () => storyCard(title, body);
+  return () =>
+    storyCard(
+      title,
+      body,
+      [],
+      { Ari: 8, 'Night attendant': 13, 'The librarian': 14, Dana: 4, Ren: 2 }[title],
+    );
 }
 const locations = {
   print: {

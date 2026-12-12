@@ -49,7 +49,7 @@ press('Walk outside');
 assert.equal(run('inquiry.place'), 'street');
 assert.ok(run('addresses.every(d=>townRoute(d.x,d.y))'));
 press('Door');
-game.tick(200);
+game.tick(280);
 assert.equal(run('inquiry.place'), 'print');
 assert.ok(
   run(

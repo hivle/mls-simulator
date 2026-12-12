@@ -32,12 +32,11 @@ function wardLight(x, y) {
     brightness = Math.max(brightness, 1 - ((a - x) ** 2 + (b - y) ** 2) / 13);
   return brightness;
 }
-function wardTile(x, y, heroX, heroY, queue) {
+function wardTile(x, y, queue) {
   const [u, v] = project(x, y),
     code = tile(x, y);
   if (u - cam.x < -36 || u - cam.x > W + 36 || v - cam.y < -20 || v - cam.y > H + 80) return;
   const closed = 'GD'.includes(code) && !walkable(x, y);
-  const behind = y <= heroY && x <= heroX;
   const glowLevel = wardLight(x, y);
   let base =
     x > 33
@@ -53,11 +52,11 @@ function wardTile(x, y, heroX, heroY, queue) {
             : '#426077';
   floorTile(u, v, base, glowLevel);
   if (code === '#' || closed) {
-    const west = tile(x, y - 1) === '#' && tile(x, y + 1) === '#';
-    const height = y === 0 || x === 0 || behind || closed;
+    const west = x === 0 || (tile(x, y - 1) === '#' && tile(x, y + 1) === '#');
+    const fullWall = y === 0 || x === 0 || y === 15 || y === 19 || closed;
     stageItem(queue, x, y, () => {
-      if (!height) {
-        block(-0.5, -0.5, 0, 1, 1, 7, '#547284', '#25405a');
+      if (!fullWall) {
+        block(-0.5, -0.5, 0, 1, 1, 13, '#547284', '#25405a');
         return;
       }
       if (closed) {
@@ -68,9 +67,13 @@ function wardTile(x, y, heroX, heroY, queue) {
     });
   } else if (code === '=') {
     const data = hospitalProps.get(y * cols + x);
+    if (data?.obj.art === 'bed') {
+      const bed = data.obj;
+      if (data.index === 0)
+        stageItem(queue, bed.x + 0.5, bed.y + 0.5, () => patientBed(6 + S.caseId));
+      return;
+    }
     stageItem(queue, x, y, () => {
-      if (Math.abs(u - (W / 2 + cam.x)) < 26 && v > cam.y + H / 2 + 12 && v < cam.y + H / 2 + 64)
-        ctx.globalAlpha = 0.5;
       isoFixture(data?.obj.art || 'shelf', data?.index ?? x);
     });
   } else if (code === 'D' || code === 'G' || code === '+') diamond(u, v, teal, 10);
@@ -79,11 +82,12 @@ function scene() {
   const f = motion ? clamp((t - motion.start) / motion.duration, 0, 1) : 1;
   const x = motion ? motion.x + (S.x - motion.x) * f : S.x,
     y = motion ? motion.y + (S.y - motion.y) * f : S.y;
+  const phase = motion && !reduced ? stridePhase(motion.x, motion.y, f) : null;
   track(x, y, 15);
   const queue = [];
   ctx.save();
   ctx.translate(-cam.x, -cam.y);
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) wardTile(i, j, x, y, queue);
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) wardTile(i, j, queue);
   let ax = S.x,
     ay = S.y;
   for (const d of path) {
@@ -95,26 +99,14 @@ function scene() {
   for (const n of badges)
     if (available(n))
       stageItem(queue, n.x, n.y, () => {
-        glow(0, -10, 26);
-        pin(0, -11 + round(Math.sin(anim / 400)));
+        glow(0, -26, 26);
+        pin(0, -27 + round(Math.sin(anim / 400)));
       });
   for (const a of people)
-    stageItem(queue, a.x, a.y, () => isoActor(a.actor, 'down', 0, a.actor === 9 ? 3 : 0));
-  stageItem(
-    queue,
-    x,
-    y,
-    () =>
-      isoActor(
-        S.hero,
-        S.face,
-        motion && !reduced ? Math.floor(anim / 86) % 4 : 0,
-        equipped() ? 3 : 0,
-        true,
-      ),
-    1,
-  );
+    stageItem(queue, a.x, a.y, () => isoActor(a.actor, 'down', null, a.actor === 9 ? 3 : 0));
+  stageItem(queue, x, y, () => isoActor(S.hero, S.face, phase, equipped() ? 3 : 0, true), 1);
   paintStage(queue);
+  showThrough(x, y, S.hero, S.face, phase, equipped() ? 3 : 0);
   for (const [a, b] of wardLights) {
     const [u, v] = project(a, b);
     if (u > cam.x - 110 && u < cam.x + W + 110 && v > cam.y - 110 && v < cam.y + H + 110)
@@ -128,9 +120,17 @@ function scene() {
     const px = u - cam.x,
       py = v - cam.y;
     if (px < 0 || px > W || py < 47 || py > H + 5) continue;
+    if (o.art === 'bed') hit('Visit patient', px - 42, py - 49, 84, 58, () => walkTo(o));
     if (o.actor !== undefined || o.id.startsWith('badge'))
-      hit('Visit ' + o.label, px - 12, py - 53, 24, 54, () => walkTo(o));
-    if (o.art && Math.abs(px - W / 2) > 42 && py > 97 && py < H - 12) {
+      hit('Visit ' + o.label, px - 12, py - 64, 24, 65, () => walkTo(o));
+    if (
+      o.art &&
+      Math.abs(px - W / 2) > width(o.label) / 2 + 22 &&
+      px > width(o.label) / 2 + 6 &&
+      px < W - width(o.label) / 2 - 6 &&
+      py > 97 &&
+      py < H - 12
+    ) {
       const size = width(o.label) + 12;
       rect(px - size / 2, py - 64, size, 13, '#102438ed');
       center(o.label, px, py - 61, paper);
@@ -140,13 +140,16 @@ function scene() {
   const goal = locate(objective());
   const [a, b] = project(goal.x + (goal.w - 1) / 2, goal.y + (goal.h - 1) / 2);
   const gx = a - cam.x,
-    gy = b - cam.y - 63,
+    gy = b - cam.y - 71,
     targetY = b - cam.y;
   const symbol =
     gx < 0 ? 'left' : gx > W ? 'right' : targetY < 31 ? 'up' : targetY > H - 39 ? 'down' : '!';
   const anchorY = symbol === '!' ? gy - 8 : targetY;
-  const mx = clamp(gx, 13, W - 13);
+  let mx = clamp(gx, 13, W - 13);
   const top = notice && t <= noticeEnd && Math.abs(mx - W / 2) < width(notice) / 2 + 22 ? 70 : 47;
+  // If the header leaves no space above a speaker, put the marker beside them.
+  if (goal.actor !== undefined && symbol === '!' && anchorY < top + 7)
+    mx = clamp(gx + (gx < W / 2 ? 30 : -30), 13, W - 13);
   const bottom = pad && mx < 114 ? H - 126 : H - 54;
   const my = clamp(anchorY, top, bottom) + (reduced ? 0 : round(Math.sin(anim / 240) * 1.5));
   marker(mx, my, symbol);

@@ -52,7 +52,7 @@ function choose() {
     });
     rect(left, top, bw, 170, active ? sea : hover ? trim : steel);
     rect(left + 2, top + 2, bw - 4, 166, active ? '#c5e5df' : '#d8e4e8');
-    portrait(id, left + 3, top + 3, bw - 6, 78, 3);
+    speakerPortrait(id, left + 3, top + 3, bw - 6, 78);
     rect(left + 3, top + 81, bw - 6, 19, active ? jade : mid);
     center(
       cast[id][0] + ' / ' + (id ? 'Chemistry' : 'Hematology'),
@@ -117,11 +117,14 @@ function talkBox() {
     x = round((W - w) / 2);
   const y = H - 116;
   panel(x, y, w, 108, paper, '#759cac');
-  depth(x + 9, y + 10, 74, 87, jade, 2);
-  portrait(id, x + 11, y + 12, 70, 83, 3.5, true);
-  badgeText(name, x + 92, y + 10, jade);
+  const inset = id === null ? 14 : 92;
+  if (id !== null) {
+    depth(x + 9, y + 10, 74, 87, jade, 2);
+    speakerPortrait(id, x + 11, y + 12, 70, 83, true);
+  }
+  badgeText(name, x + inset, y + 10, jade);
   right(i + 1 + '/' + lines.length, x + w - 13, y + 13, trim);
-  paragraph(lines[i], x + 92, y + 30, w - 105, ink, 1, 'left', 4);
+  paragraph(lines[i], x + inset, y + 30, w - inset - 13, ink, 1, 'left', 3);
   const last = i + 1 === lines.length;
   btn(
     last ? 'Done' : 'Next',

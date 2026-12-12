@@ -68,7 +68,7 @@ function interact(o = nearby()) {
     if (id === 'bed')
       return say(6 + S.caseId, ['Thanks for checking in. I am going to rest a little.']);
     return say(
-      o.actor ?? 4,
+      o.actor ?? null,
       [o.desc || 'A quiet corner of the hospital.', goalText[objective()] + '.'],
       false,
       o.label,

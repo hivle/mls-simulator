@@ -15,7 +15,10 @@ const makeCanvas = () => ({
   focus: noop,
   getContext: () =>
     new Proxy(
-      { createRadialGradient: () => ({ addColorStop: noop }) },
+      {
+        measureText: (s) => ({ width: s.length * 5.6 }),
+        createRadialGradient: () => ({ addColorStop: noop }),
+      },
       { get: (a, k) => a[k] ?? noop },
     ),
 });

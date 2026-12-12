@@ -25,6 +25,7 @@ function isoSeat(color) {
   block(-0.44, -0.46, 15, 0.88, 0.18, 15, tint(color, paper, 0.32), color);
 }
 function isoFixture(art, index = 0) {
+  if (art === 'service') return serviceBay(index);
   castShadow();
   switch (art) {
     case 'plant':
@@ -56,17 +57,33 @@ function isoFixture(art, index = 0) {
   }
   block(-0.5, -0.47, 20, 1, 0.94, 4, '#dedac8', '#adbec1', '#688797');
   ctx.translate(0, -24);
-  const mode = art === 'island' ? ['monitor', 'heme', 'vials', 'chem', 'vials'][index] : art;
-  if (['monitor', 'report', 'desk', 'receive', 'lounge'].includes(mode) && index % 2 === 0)
-    return isoComputer();
+  const layouts = {
+    island: ['monitor', 'heme', 'vials', 'chem', 'notes'],
+    heme: ['heme', 'vials', 'monitor', 'notes', 'heme'],
+    receive: ['monitor', 'hatch', 'vials', 'notes'],
+    spin: ['spin', 'vials', 'notes'],
+    chem: ['monitor', 'chem', 'vials', 'chem', 'notes', 'monitor'],
+    blood: ['monitor', 'blood', 'vials', 'notes', 'blood', 'monitor'],
+    micro: ['heme', 'vials', 'notes', 'monitor', 'heme', 'notes'],
+    report: ['monitor', 'notes', 'monitor'],
+    desk: ['monitor', 'notes', 'monitor', 'notes', 'monitor'],
+    lounge: ['coffee', 'notes', 'coffee'],
+  };
+  const mode = layouts[art]?.[index] ?? art;
+  if (mode === 'coffee') {
+    block(-0.14, -0.12, 0, 0.24, 0.24, 7, white);
+    block(-0.11, -0.09, 7, 0.18, 0.18, 1, '#58312c');
+    return;
+  }
+  if (['monitor', 'report', 'desk', 'receive', 'lounge'].includes(mode)) return isoComputer();
   if (mode === 'sink') {
     block(-0.3, -0.28, 0, 0.6, 0.56, 2, trim);
     rect(-1, -16, 3, 14, mid);
     rect(-5, -16, 7, 2, mid);
     return;
   }
-  if (mode === 'heme' && index % 2 === 0) {
-    scope(1, -2);
+  if (mode === 'heme') {
+    isoScope();
     return;
   }
   if (mode === 'spin') {
@@ -76,7 +93,7 @@ function isoFixture(art, index = 0) {
     block(-0.25, 0.38, 4, 0.25, 0.02, 3, teal, teal);
     return;
   }
-  if (['chem', 'micro', 'blood', 'cart'].includes(mode) && index % 3 !== 2) {
+  if (['chem', 'micro', 'blood', 'cart'].includes(mode)) {
     block(-0.43, -0.36, 0, 0.86, 0.72, 21, white, porcelain, steel);
     block(-0.34, 0.36, 8, 0.63, 0.03, 9, glass, mode === 'blood' ? '#8d435c' : glass);
     block(-0.31, 0.39, 3, 0.22, 0.02, 2, sea, sea);
@@ -89,8 +106,8 @@ function isoFixture(art, index = 0) {
     block(-0.06, -0.32, 10, 0.12, 0.64, 1, paper);
     return;
   }
-  if (index % 3 === 1 || mode === 'vials') {
-    rack(-10, -2);
+  if (mode === 'vials') {
+    isoRack(index);
     return;
   }
   block(-0.25, -0.25, 0, 0.57, 0.54, 2, white);

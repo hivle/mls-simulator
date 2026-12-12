@@ -43,7 +43,7 @@ function btn(id, x, y, w, h, fn, kind = '', s = 1, title = id) {
   rect(x, y + 2, w, h - 2, lo);
   rect(x, y, w, h - 3, hover ? hi : base);
   if (hover) rect(x, y, 3, h - 3, gold);
-  center(title, x + w / 2, y + (h - 7 * s) / 2 - 1, darkText ? ink : white, s);
+  text(title, x + w / 2, y + (h - 7 * s) / 2 - 1, darkText ? ink : white, s, 'center', w - 8);
 }
 function badgeText(txt, x, y, bg = jade, c = white) {
   depth(x, y, width(txt) + 10, 13, bg, 2);
@@ -57,9 +57,9 @@ function notify(msg) {
 }
 function toast() {
   if (t > noticeEnd || !notice || view !== 'play') return;
-  const w = width(notice) + 22;
+  const w = Math.min(W - 10, width(notice) + 22);
   depth((W - w) / 2, 36, w, 21, dark, 4);
-  center(notice, W / 2, 43, gold);
+  text(notice, W / 2, 43, gold, 1, 'center', w - 12);
 }
 function backdrop(strength = '#101c32aa') {
   rect(0, 0, W, H, strength);
@@ -71,7 +71,7 @@ function sheet(w, h, head, sub = '') {
   rect(x + 3, y + 3, w - 6, 31, ink);
   rect(x + 3, y + 34, w - 6, 3, sea);
   rect(x + 3, y + 34, 34, 3, teal);
-  text(head, x + 13, y + 12, white, 2);
+  text(head, x + 13, y + 12, white, 2, 'left', w - 26 - (sub ? width(sub) + 10 : 66));
   if (sub) right(sub, x + w - 13, y + 15, gold);
   return { x, y, w, h, cx: x + w / 2 };
 }
@@ -105,8 +105,8 @@ function hud() {
   const caption = destination ? 'Stop' : o?.id === objective() ? 'Use' : 'Go';
   depth(8, y + 4, 35, 24, destination ? red : gold, 3);
   center(caption, 25, y + 12, ink);
-  text('STEP ' + (S.stage + 1) + '/' + steps().length, 50, y + 5, teal);
-  text(goalText[objective()], 50, y + 17, white);
+  text('STEP ' + (S.stage + 1) + '/' + steps().length, 50, y + 4, teal);
+  text(goalText[objective()], 50, y + 18, white, 1.05, 'left', ww - 52);
   btn(
     o ? o.label : 'Map',
     W - 86,

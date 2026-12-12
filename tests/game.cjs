@@ -37,7 +37,7 @@ function solve(g) {
       press('Line ' + (a.error + 1));
       break;
     case 'wash':
-      press('Remove gear');
+      for (const item of ['Gloves', 'Goggles', 'Coat']) press('Remove ' + item);
       for (let i = 1; i <= 6; i++) press('Bubble ' + i);
       break;
     default:
@@ -171,3 +171,4 @@ console.log('Passed Night Dash and cell gallery tests');
 require('./investigation.cjs');
 require('./maps.cjs');
 require('./movement.cjs');
+require('./audit.cjs');

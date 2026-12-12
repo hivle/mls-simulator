@@ -2,7 +2,7 @@
 // Style C. Each frame uses 72 rows, with the origin at the top centre.
 // name, complexion, hair, scrub colour, silhouette
 const cast = [
-  ['Alex', '#f3a45c', '#623620', '#087578', 'sweep'],
+  ['Alex', '#dd925d', '#523127', '#196978', 'sweep'],
   ['Jo', '#a75c36', '#291c26', '#883653', 'bun'],
   ['Ren', '#ffbd76', '#21202b', '#27548c', 'bob'],
   ['Sam', '#ca7d3f', '#372321', '#556e39', 'beard'],
@@ -101,7 +101,7 @@ function drawProfile(p, back, blink, speaking) {
     rect(2, 7, 4, 1, '#2b1916');
     if (!blink) rect(4, 8, 1, 1, '#2b1916');
     if (speaking) rect(4, 11, 2, 1, '#642f26');
-    if (p.goggles || cut === 'beard' || cut === 'twists') {
+    if (p.goggles || p.id === 1 || cut === 'beard' || cut === 'twists') {
       const rim = p.goggles ? '#c4d9df' : cut === 'twists' ? '#edb246' : '#221d22';
       rect(-1, 7, 9, 1, rim);
       rect(1, 8, 1, 2, rim);

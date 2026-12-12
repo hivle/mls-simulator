@@ -1,4 +1,5 @@
 'use strict';
+let notePage = 0;
 function journal() {
   backdrop();
   const w = Math.min(W - 12, 440),
@@ -14,12 +15,37 @@ function journal() {
   let lineY = y + 75;
   if (!learned.length)
     paragraph('Your notes appear here as you finish each station.', x + 13, lineY, w - 26, mid);
-  for (const id of learned) {
+  // Keep each entry intact, with the most recent work on the first page.
+  const pages = [[]];
+  let used = 0;
+  for (const id of learned.reverse()) {
+    const height = wrap(notes[id], w - 37).length * 12 + 4;
+    if (used + height > 136) {
+      pages.push([]);
+      used = 0;
+    }
+    pages.at(-1).push(id);
+    used += height;
+  }
+  notePage = Math.min(notePage, pages.length - 1);
+  if (pages.length > 1)
+    btn(
+      'Turn notes',
+      cx - 43,
+      y + 214,
+      86,
+      26,
+      () => (notePage = (notePage + 1) % pages.length),
+      'mint',
+      1,
+      'Notes ' + (notePage + 1) + '/' + pages.length + ' >',
+    );
+  for (const id of pages[notePage]) {
     rect(x + 14, lineY + 2, 4, 4, sea);
-    lineY += paragraph(notes[id], x + 24, lineY, w - 37, ink, 1, 'left', 2) + 2;
+    lineY += paragraph(notes[id], x + 24, lineY, w - 37, ink, 1, 'left', 2) + 4;
   }
   text('Pins ' + S.pins.length + '/3', x + 13, y + 225, jade);
-  text(S.xp + ' XP', cx - 18, y + 225, jade);
+  if (pages.length === 1) center(S.xp + ' XP', cx, y + 225, jade);
   right('Slips ' + S.miss, x + w - 13, y + 225, rust);
   btn('Map', x + 12, y + 245, 66, 29, () => go('map'));
   btn('Back', x + 84, y + 245, 66, 29, () => go('play'));
@@ -120,7 +146,7 @@ function endScreen() {
     { x, y, cx } = sheet(w, 278, 'Shift complete');
   text(c.title, x + 15, y + 44, jade);
   right(S.xp + ' XP', x + w - 15, y + 44, rust);
-  person(6 + S.caseId, x + 37, y + 125, 'down', 0, 0, 2);
+  speakerPortrait(6 + S.caseId, x + 12, y + 63, 55, 55);
   paragraph(c.ending, x + 74, y + 68, w - 90, ink, 1, 'left', 5);
   const goals = [
     ['Case closed', true],

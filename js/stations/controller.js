@@ -9,7 +9,7 @@ const stationTitles = {
   chem: 'Quality check',
   blood: 'Trace a unit',
   report: 'Call the ER',
-  wash: 'Clean exit',
+  wash: 'PPE removal',
 };
 function openStation(id) {
   const r = seed(S.seed + S.stage * 113),

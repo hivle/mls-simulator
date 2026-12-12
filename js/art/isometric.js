@@ -96,11 +96,10 @@ function castShadow(size = 1) {
   );
 }
 function isoActor(id, face, step, gear, player = false) {
-  castShadow(0.65);
-  oval(0, 0, 12, 4, '#07112075');
+  oval(3, 1, 15, 5, '#06152760');
   if (player) {
-    oval(0, 0, 12, 4, '#ffd784');
-    oval(0, 0, 10, 3, '#375458');
+    oval(0, 0, 15, 5, '#ebbe7199');
+    oval(0, 0, 13, 4, '#162c39b0');
   }
   wardActor(id, face, step, gear);
 }
@@ -132,13 +131,14 @@ function wallPanel(axis, windowed = false) {
   block(-0.5, -0.5, 0, 1, 0.19, 53, '#83a3ae', '#39546c', '#192c43');
   block(-0.5, -0.31, 4, 1, 0.04, 5, '#284352');
   block(-0.5, -0.31, 17, 1, 0.04, 3, '#33999f');
+  block(-0.5, -0.31, 47, 1, 0.04, 2, '#8ba5af');
   if (windowed) {
-    block(-0.47, -0.3, 23, 0.91, 0.045, 24, '#233148', '#15283f');
-    for (let i = 0; i < 2; i++)
-      block(-0.42 + i * 0.41, -0.25, 25, 0.36, 0.04, 19, '#ffcf8c', '#ce9058');
-    block(-0.5, -0.25, 21, 1, 0.12, 2, '#edd0a4');
-    glow(6, -32, 45, 0.24);
-  } else block(-0.5, -0.31, 47, 1, 0.04, 2, '#bdd7d2');
+    block(-0.49, -0.3, 23, 0.98, 0.045, 21, '#526778', '#162c40');
+    block(-0.44, -0.25, 25, 0.88, 0.035, 17, '#557180', '#274556');
+    block(-0.39, -0.2, 26, 0.15, 0.02, 15, steel, '#3b5d6d');
+    block(-0.2, -0.2, 26, 0.05, 0.02, 15, steel, '#50717b');
+    block(-0.5, -0.25, 22, 1, 0.12, 2, '#89a6ac');
+  }
 }
 // Each leaf is flush with its adjoining wall. Gate panels run along the other axis.
 function wardDoor(west, first) {

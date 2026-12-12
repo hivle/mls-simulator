@@ -134,9 +134,9 @@ function drawStreet() {
       }
   }
   for (const [x, y] of q.route) diamond(...project(x, y), gold, 4);
-  stageItem(queue, a, b, () => isoActor(q.hero, q.face, q.walk?.[2] ?? null, 0, true), 1);
+  stageItem(queue, a, b, () => isoActor(q.hero, q.face, q.walk?.[3] ?? null, 0, true), 1);
   paintStage(queue);
-  showThrough(a, b, q.hero, q.face, q.walk?.[2] ?? null);
+  showThrough(a, b, q.hero, q.face, q.walk?.[3] ?? null);
   ctx.restore();
   for (const d of addresses) {
     const [u, v] = project(d.x, d.y),

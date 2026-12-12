@@ -35,7 +35,7 @@ for (const [x, y] of [
   assert.equal(new Set(samples).size, 1);
 }
 for (const back of [true, false]) {
-  const { x, y } = run('footPose(0.75,true,' + back + ')');
+  const { x, y } = run('footPose(0.875,true,' + back + ')');
   const next = run('footPose(1,true,' + back + ')');
   assert.equal(next.x - x, -7);
   assert.ok(Math.abs(next.y - y - (back ? 3.5 : -3.5)) <= 0.5);

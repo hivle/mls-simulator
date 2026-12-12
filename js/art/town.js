@@ -53,41 +53,67 @@ const townPlans = {
     [12, 8, 'exit'],
   ],
 };
+const partnerSpot = [9, 8];
 const townWidth = 16,
   townHeight = 13;
 const outsideTown = (place) => place === 'fuel' || place === 'depot';
 function furnishings(place) {
   const props = new Map();
   const add = (x, y, kind) => props.set(y * townWidth + x, kind);
+  // Aisles leave a clear entrance at (7,8) and space to approach each clue.
+  const row = (x, y, count, kind) => {
+    for (let i = 0; i < count; i++) add(x + i, y, kind);
+  };
   if (!outsideTown(place)) {
-    for (const x of [1, 5, 10, 14])
-      add(
-        x,
-        1,
-        place === 'cafe'
-          ? 'plant'
-          : place === 'flat'
-            ? 'shelf'
-            : place === 'market'
-              ? 'fruit'
-              : 'shelf',
-      );
-    add(1, 9, 'plant');
-    add(14, 10, 'plant');
+    add(1, 10, 'plant');
+    add(14, 1, 'plant');
   }
-  if (place === 'market' || place === 'archive' || place === 'library') {
-    for (const x of [4, 9, 12])
-      for (const y of [4, 5, 9, 10]) add(x, y, place === 'market' ? 'fruit' : 'shelf');
-  } else if (place === 'flat' || place === 'cafe') {
-    for (const x of [3, 7, 11]) {
-      add(x, 9, 'sofa');
-      add(x + 1, 9, 'sofa');
-      add(x, 10, 'coffee');
-      if (place === 'cafe') {
-        add(x, 3, 'sofa');
-        add(x + 1, 3, 'sofa');
-      }
+  if (place === 'market') {
+    row(1, 1, 6, 'shelf');
+    row(9, 1, 4, 'shelf');
+    for (const x of [3, 10]) for (const y of [5, 9]) row(x, y, 3, 'fruit');
+    row(11, 3, 3, 'desk');
+    add(13, 4, 'bin');
+  } else if (place === 'archive') {
+    for (const x of [1, 5, 10, 13]) for (const y of [2, 3, 4, 8, 9, 10]) add(x, y, 'files');
+    row(6, 3, 3, 'desk');
+    add(2, 7, 'lamp');
+  } else if (place === 'library') {
+    for (const y of [1, 4, 9]) {
+      row(1, y, 4, 'shelf');
+      row(10, y, 4, 'shelf');
     }
+    row(6, 5, 3, 'desk');
+    add(6, 6, 'chair');
+    add(8, 6, 'chair');
+    add(12, 8, 'lamp');
+  } else if (place === 'flat') {
+    row(1, 1, 4, 'shelf');
+    add(2, 3, 'lamp');
+    add(3, 4, 'chair');
+    row(10, 1, 4, 'desk');
+    add(13, 3, 'fridge');
+    row(3, 7, 3, 'sofa');
+    add(4, 9, 'coffee');
+    add(2, 7, 'plant');
+    add(12, 8, 'lamp');
+    row(11, 9, 2, 'shelf');
+    add(13, 9, 'plant');
+  } else if (place === 'cafe') {
+    row(2, 1, 10, 'bar');
+    add(13, 2, 'lamp');
+    for (const [x, y] of [
+      [3, 4],
+      [7, 7],
+      [11, 8],
+      [3, 10],
+    ]) {
+      row(x - 1, y - 1, 2, 'sofa');
+      add(x, y, 'coffee');
+    }
+    add(1, 5, 'lamp');
+    add(9, 6, 'plant');
+    add(13, 9, 'lamp');
   } else if (place === 'fuel') {
     for (const x of [2, 6, 10, 13]) {
       add(x, 1, 'shop');
@@ -103,10 +129,24 @@ function furnishings(place) {
     add(2, 8, 'lamp');
     add(9, 3, 'lamp');
   } else {
-    for (let i = 0; i < 4; i++) {
-      add(2 + i, 3, 'chem');
-      add(9 + i, 6, 'heme');
-      add(5 + i, 10, 'desk');
+    if (place === 'print') {
+      row(1, 1, 4, 'service');
+      row(1, 2, 4, 'heme');
+      row(10, 2, 3, 'fridge');
+      row(2, 7, 4, 'notes');
+      add(4, 7, 'vials');
+      row(10, 6, 3, 'desk');
+      add(12, 9, 'stool');
+    } else {
+      row(2, 1, 4, 'files');
+      row(10, 1, 3, 'shelf');
+      row(6, 3, 4, 'desk');
+      row(3, 6, 3, 'desk');
+      row(10, 6, 3, 'desk');
+      add(4, 7, 'chair');
+      add(12, 7, 'chair');
+      add(2, 9, 'lamp');
+      add(13, 10, 'plant');
     }
   }
   for (const [x, y] of townPlans[place]) props.delete(y * townWidth + x);
@@ -145,8 +185,32 @@ function townProp(kind, x) {
     case 'exit':
       block(-0.35, -0.4, 0, 0.7, 0.8, 2, teal);
       return;
-    case 'fruit':
-      return isoShelf(x, true);
+    case 'fruit': {
+      block(-0.48, -0.4, 0, 0.96, 0.8, 14, '#be8b62', '#84523d', '#523842');
+      block(-0.5, -0.42, 14, 1, 0.84, 3, '#ecc681', '#bc8752');
+      for (let j = 0; j < 3; j++)
+        for (let i = 0; i < 4; i++) {
+          const [u, v] = project(-0.36 + 0.24 * i, -0.26 + 0.26 * j);
+          const skin = ['#c64a36', '#8aaf55', '#efaa45'][(x + (i % 2)) % 3];
+          oval(round(u), round(v) - 20, 3, 3, tint(skin, ink, 0.33));
+          oval(round(u), round(v) - 21, 3, 2, skin);
+          rect(u - 1, v - 23, 1, 1, paper);
+        }
+      return;
+    }
+    case 'files':
+      block(-0.43, -0.32, 0, 0.86, 0.7, 41, '#8798a6', '#456477', '#2e4055');
+      for (const z of [2, 15, 28]) {
+        block(-0.38, 0.38, z, 0.76, 0.04, 11, steel, '#698291');
+        block(-0.16, 0.42, z + 5, 0.32, 0.02, 4, paper, paper);
+        block(-0.1, 0.44, z + 2, 0.2, 0.04, 1, ink, ink);
+      }
+      return;
+    case 'bar':
+      block(-0.5, -0.4, 0, 1, 0.8, 25, '#875044');
+      block(-0.5, -0.46, 25, 1, 0.92, 3, '#ce9567');
+      if (x % 3 === 0) block(-0.23, -0.15, 28, 0.46, 0.37, 11, steel);
+      return;
     case 'shelf':
       return isoShelf(x);
     case 'coffee':
@@ -191,13 +255,20 @@ function drawTown() {
         1 - Math.min(...plan.map(([i, j]) => (i - x) ** 2 + (j - y) ** 2)) / 10,
       );
       const c = outdoor ? '#304052' : ['flat', 'cafe'].includes(q.place) ? '#88554b' : '#44566e';
-      floorTile(u, v, morning ? tint(c, '#ffd9b0', 0.29) : c, glowLevel);
+      floorTile(u, v, morning ? tint(c, '#ffd9b0', 0.29) : c, glowLevel * (outdoor ? 0.2 : 0.42));
       if (q.place === 'depot' && y === 10)
         stageItem(queue, x, y, () => {
           for (const dy of [-0.34, 0.27]) block(-0.5, dy, 0, 1, 0.07, 2, steel);
         });
       if (!outdoor && (x === 0 || y === 0))
-        stageItem(queue, x, y, () => wallPanel(!x ? 'west' : 'north', (x + y) % 4 < 2));
+        stageItem(queue, x, y, () =>
+          wallPanel(
+            !x ? 'west' : 'north',
+            !['quality', 'archive', 'print'].includes(q.place) &&
+              y === 0 &&
+              [4, 5, 11].includes(x),
+          ),
+        );
       const prop = q.props.get(y * townWidth + x);
       if (prop)
         stageItem(queue, x, y, () => {
@@ -214,15 +285,14 @@ function drawTown() {
         castShadow();
         townProp(kind || 'coffee', x);
       }
-      glow(0, -34, 58, 0.22);
     });
   }
   if (found('meet') && !morning)
-    stageItem(queue, 10, 9, () => isoActor(1 - q.hero, 'down', null, 0));
-  stageItem(queue, a, b, () => isoActor(q.hero, q.face, q.walk?.[2] ?? null, 0, true), 1);
+    stageItem(queue, ...partnerSpot, () => isoActor(1 - q.hero, 'down', null, 0));
+  stageItem(queue, a, b, () => isoActor(q.hero, q.face, q.walk?.[3] ?? null, 0, true), 1);
   for (const [x, y] of q.route) diamond(...project(x, y), gold, 4);
   paintStage(queue);
-  showThrough(a, b, q.hero, q.face, q.walk?.[2] ?? null);
+  showThrough(a, b, q.hero, q.face, q.walk?.[3] ?? null);
   ctx.restore();
   if (outdoor && !morning && !reduced)
     for (let i = 0; i < 60; i++) {

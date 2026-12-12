@@ -3,6 +3,7 @@ function go(next) {
   stopWalk();
   motion = null;
   view = next;
+  if (next === 'journal') notePage = 0;
   focusId = '';
   cursor = null;
   buttons = [];

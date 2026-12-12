@@ -31,9 +31,10 @@ function resize() {
   // The interface still uses logical pixels. Art has two pixels per logical unit.
   W = round(w / scale);
   H = round(h / scale);
-  canvas.width = 2 * W;
-  canvas.height = 2 * H;
-  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  const density = clamp(Math.ceil(scale * (window.devicePixelRatio || 1)), 2, 4);
+  canvas.width = density * W;
+  canvas.height = density * H;
+  ctx.setTransform(density, 0, 0, density, 0, 0);
   ctx.imageSmoothingEnabled = false;
 }
 function rect(x, y, w, h, c) {
@@ -96,117 +97,24 @@ function sprite(rows, x, y, pal) {
     for (let i = 0; i < row.length; i++) if (pal[row[i]]) rect(x + i, y + j, 1, 1, pal[row[i]]);
   });
 }
-// Five-pixel lettering. Each pair of hex digits is a column, low bit at the top.
-const glyphs = {
-  A: '7e0909097e',
-  B: '7f49494936',
-  C: '3e41414122',
-  D: '7f4141221c',
-  E: '7f49494941',
-  F: '7f09090901',
-  G: '3e4141497a',
-  H: '7f0808087f',
-  I: '417f41',
-  J: '204040403f',
-  K: '7f08142241',
-  L: '7f40404040',
-  M: '7f020c027f',
-  N: '7f0408107f',
-  O: '3e4141413e',
-  P: '7f09090906',
-  Q: '3e4151215e',
-  R: '7f09192946',
-  S: '2649494932',
-  T: '01017f0101',
-  U: '3f4040403f',
-  V: '1f2040201f',
-  W: '7f2010207f',
-  X: '6314081463',
-  Y: '0304780403',
-  Z: '6151494543',
-  a: '2054545478',
-  b: '7f444438',
-  c: '38444444',
-  d: '3844447f',
-  e: '3854545418',
-  f: '087e0901',
-  g: '4854543c',
-  h: '7f040478',
-  i: '7d',
-  j: '20403d',
-  k: '7f102844',
-  l: '3f40',
-  m: '7c04780478',
-  n: '7c040478',
-  o: '38444438',
-  p: '7c141408',
-  q: '0814147c',
-  r: '7c080404',
-  s: '48545424',
-  t: '043f4440',
-  u: '3c40407c',
-  v: '1c2040201c',
-  w: '3c4030403c',
-  x: '4428102844',
-  y: '4c50503c',
-  z: '4464544c44',
-  0: '3e4549513e',
-  1: '427f40',
-  2: '624951514e',
-  3: '2241494936',
-  4: '1814127f10',
-  5: '2745454539',
-  6: '3e49494932',
-  7: '0101710907',
-  8: '3649494936',
-  9: '264949493e',
-  ' ': '000000',
-  '!': '5f',
-  '?': '0201510906',
-  '.': '60',
-  ',': '4030',
-  ':': '36',
-  '-': '08080808',
-  '+': '08083e0808',
-  '/': '6010080403',
-  "'": '03',
-  '(': '1c2241',
-  ')': '41221c',
-  '%': '6313086463',
-  '>': '41221408',
-  '<': '08142241',
-  '&': '3649552250',
-  '=': '14141414',
-  '#': '147f147f14',
-  $: '244a7f5224',
-  '"': '030003',
-  '|': '7f',
-  '*': '14083e0814',
-  '·': '0808',
-  _: '40404040',
-};
-const letters = Object.fromEntries(
-  Object.entries(glyphs).map(([key, str]) => {
-    const dots = [];
-    for (let i = 0; i < str.length; i += 2) {
-      const col = parseInt(str.slice(i, i + 2), 16);
-      for (let j = 0; j < 7; j++) if (col & (1 << j)) dots.push([i / 2, j]);
-    }
-    return [key, { w: str.length / 2 + 1, dots }];
-  }),
-);
-const glyph = (c) => letters[c] || letters['?'];
-const width = (txt, s = 1) =>
-  Math.max(0, ([...String(txt)].reduce((sum, c) => sum + glyph(c).w, 0) - 1) * s);
-function text(txt, x, y, c = white, s = 1, align = 'left') {
-  x = round(x - (align === 'center' ? width(txt, s) / 2 : align === 'right' ? width(txt, s) : 0));
-  y = round(y);
+// Text is drawn at display resolution, independently of the sprite grid.
+function uiFont(scale) {
+  const size = scale === 2 ? 17 : 11 * scale;
+  return (scale >= 1.5 ? '700 ' : '600 ') + size + 'px "Segoe UI", Arial, sans-serif';
+}
+function width(value, s = 1) {
+  ctx.font = uiFont(s);
+  return Math.ceil(ctx.measureText(String(value)).width);
+}
+function text(value, x, y, c = white, s = 1, align = 'left', limit = 0) {
+  const str = String(value);
+  ctx.font = uiFont(s);
   ctx.fillStyle = c;
-  for (const ch of String(txt)) {
-    const g = glyph(ch);
-    for (const [i, j] of g.dots) ctx.fillRect(x + i * s, y + j * s, s, s);
-    x += g.w * s;
-  }
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  const middle = y + 3.5 * s;
+  if (limit > 0) ctx.fillText(str, x, middle, limit);
+  else ctx.fillText(str, x, middle);
 }
 const center = (v, x, y, c = white, s = 1) => text(v, x, y, c, s, 'center');
 const right = (v, x, y, c = white, s = 1) => text(v, x, y, c, s, 'right');
@@ -225,8 +133,9 @@ function wrap(str, w, s = 1) {
 }
 function paragraph(str, x, y, w, c = ink, s = 1, align = 'left', gap = 4) {
   const lines = wrap(str, w, s);
-  lines.forEach((row, i) => text(row, x, y + i * (7 * s + gap), c, s, align));
-  return lines.length * (7 * s + gap);
+  const step = Math.ceil(11 * s) + Math.max(1, gap - 2);
+  lines.forEach((row, i) => text(row, x, y + i * step, c, s, align, w));
+  return lines.length * step;
 }
 function seed(n) {
   return () => {

@@ -410,8 +410,8 @@ function logo(cx, y, s) {
   sparkle(x - 5, y + 1, teal, 3);
   sparkle(x + (n - 1) * s + 7, y + 6 * s, white, 2);
   const by = y + 8 * s + 9;
-  depth(cx - 60, by - 4, 120, 15, ink, 3);
+  depth(cx - 74, by - 5, 148, 17, ink, 3);
   center('THE CONTROL GROUP', cx, by, paper);
-  rect(cx - 54, by + 3, 7, 1, teal);
-  rect(cx + 47, by + 3, 7, 1, teal);
+  rect(cx - 69, by + 3, 7, 1, teal);
+  rect(cx + 62, by + 3, 7, 1, teal);
 }

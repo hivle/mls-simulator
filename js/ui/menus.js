@@ -115,21 +115,25 @@ function talkBox() {
   const { id, name, lines, i } = dialog,
     w = Math.min(W - 12, 480),
     x = round((W - w) / 2);
-  const y = H - 116;
-  panel(x, y, w, 108, paper, '#759cac');
   const inset = id === null ? 14 : 92;
+  const size = 1.16;
+  const words = w - inset - 13;
+  const linesHigh = wrap(lines[i], words, size).length * 16;
+  const boxH = Math.max(112, linesHigh + 70);
+  const y = H - boxH - 6;
+  panel(x, y, w, boxH, paper, '#759cac');
   if (id !== null) {
     depth(x + 9, y + 10, 74, 87, jade, 2);
-    speakerPortrait(id, x + 11, y + 12, 70, 83, id === 4 && i === 2 ? 1 : 0);
+    speakerPortrait(id, x + 11, y + 18, 70, 70, id === 4 && i === 2 ? 1 : 0);
   }
   badgeText(name, x + inset, y + 10, jade);
   right(i + 1 + '/' + lines.length, x + w - 13, y + 13, trim);
-  paragraph(lines[i], x + inset, y + 30, w - inset - 13, ink, 1, 'left', 3);
+  paragraph(lines[i], x + inset, y + 30, words, ink, size, 'left', 5);
   const last = i + 1 === lines.length;
   btn(
     last ? 'Done' : 'Next',
     x + w - 84,
-    y + 74,
+    y + boxH - 34,
     74,
     26,
     advance,
@@ -137,7 +141,7 @@ function talkBox() {
     1,
     last ? 'Done >' : 'Next >',
   );
-  hit('Advance dialogue', x, y, w - 86, 107, advance);
+  hit('Advance dialogue', x, y, w - 86, boxH - 1, advance);
 }
 function guide() {
   backdrop();

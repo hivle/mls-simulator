@@ -77,7 +77,13 @@ function travel(place) {
 }
 function townPassable(x, y) {
   const q = inquiry;
-  if (q.place !== 'street' && found('meet') && !found('victory') && x === 10 && y === 9)
+  if (
+    q.place !== 'street' &&
+    found('meet') &&
+    !found('victory') &&
+    x === partnerSpot[0] &&
+    y === partnerSpot[1]
+  )
     return false;
   if (q.place === 'street')
     return x > 0 && y > 0 && x < streetWidth - 1 && y < streetHeight - 1 && !streetFeature(x, y);
@@ -164,7 +170,7 @@ function moveInquiry() {
       f = reduced ? 1 : clamp((t - q.last) / walkDuration, 0, 1);
     q.face = x > q.x ? 'right' : x < q.x ? 'left' : y < q.y ? 'up' : 'down';
     if (f < 1) {
-      q.walk = [q.x + (x - q.x) * f, q.y + (y - q.y) * f, f];
+      q.walk = [q.x + (x - q.x) * f, q.y + (y - q.y) * f, f, gaitPhase(q.x, q.y, f)];
       return;
     }
     q.walk = null;

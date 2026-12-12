@@ -32,6 +32,30 @@ function wardLight(x, y) {
     brightness = Math.max(brightness, 1 - ((a - x) ** 2 + (b - y) ** 2) / 13);
   return brightness;
 }
+// Only perimeter walls have windows.
+function wardPanel(x, y, west) {
+  if (y === 19 && x > 0) {
+    // Fixed cutaway on the audience side of the concourse.
+    block(-0.5, -0.5, 0, 1, 0.19, 15, '#879fac', '#3c586c', '#20384b');
+    block(-0.5, -0.31, 8, 1, 0.04, 2, '#499499');
+    block(-0.5, -0.31, 1, 1, 0.04, 3, '#263f54');
+    return;
+  }
+
+  const pane = (x === 0 || y === 0) && (x + y) % 11 === 5;
+  wallPanel(west ? 'west' : 'north', pane);
+  if (pane || west) return;
+  if (y === 15 && [6, 18, 29, 37].includes(x)) {
+    block(-0.31, -0.29, 38, 0.62, 0.12, 6, steel, ink);
+    block(-0.26, -0.16, 39, 0.52, 0.04, 3, paper, '#ffe3ac');
+    glow(6, -43, 30, 0.34);
+  } else if (y === 15 && [9, 22, 32].includes(x)) {
+    block(-0.38, -0.3, 27, 0.76, 0.06, 13, steel, ink);
+    block(-0.31, -0.22, 34, 0.13, 0.02, 4, teal, teal);
+    block(-0.11, -0.22, 36, 0.4, 0.02, 1, paper, paper);
+    block(-0.11, -0.22, 33, 0.3, 0.02, 1, fog, fog);
+  }
+}
 function wardTile(x, y, queue) {
   const [u, v] = project(x, y),
     code = tile(x, y);
@@ -50,7 +74,7 @@ function wardTile(x, y, queue) {
               ? '#645171'
               : '#436875'
             : '#426077';
-  floorTile(u, v, base, glowLevel);
+  floorTile(u, v, base, glowLevel * (y < 15 ? 0.28 : 0.58));
   if (code === '#' || closed) {
     const west = x === 0 || (tile(x, y - 1) === '#' && tile(x, y + 1) === '#');
     const fullWall = y === 0 || x === 0 || y === 15 || y === 19 || closed;
@@ -60,7 +84,7 @@ function wardTile(x, y, queue) {
         return;
       }
       if (closed) wardDoor(code === 'G', code === 'G' ? y === 12 : x === 7);
-      else wallPanel(west ? 'west' : 'north', (x + y) % 5 < 2);
+      else wardPanel(x, y, west);
     });
   } else if (code === '=') {
     const data = hospitalProps.get(y * cols + x);
@@ -79,7 +103,7 @@ function scene() {
   const f = motion ? clamp((t - motion.start) / motion.duration, 0, 1) : 1;
   const x = motion ? motion.x + (S.x - motion.x) * f : S.x,
     y = motion ? motion.y + (S.y - motion.y) * f : S.y;
-  const phase = motion && !reduced ? f : null;
+  const phase = motion && !reduced ? gaitPhase(motion.x, motion.y, f) : null;
   track(x, y, 15);
   const queue = [];
   ctx.save();
@@ -100,14 +124,21 @@ function scene() {
         pin(0, -27 + round(Math.sin(anim / 400)));
       });
   for (const a of people)
-    stageItem(queue, a.x, a.y, () => isoActor(a.actor, 'down', null, a.actor === 9 ? 3 : 0));
+    stageItem(queue, a.x, a.y, () =>
+      isoActor(
+        a.actor,
+        Math.abs(x - a.x) + Math.abs(y - a.y) <= 1.1 && x - y > a.x - a.y ? 'right' : 'down',
+        null,
+        a.actor === 9 ? 3 : 0,
+      ),
+    );
   stageItem(queue, x, y, () => isoActor(S.hero, S.face, phase, equipped() ? 3 : 0, true), 1);
   paintStage(queue);
   showThrough(x, y, S.hero, S.face, phase, equipped() ? 3 : 0);
   for (const [a, b] of wardLights) {
     const [u, v] = project(a, b);
     if (u > cam.x - 110 && u < cam.x + W + 110 && v > cam.y - 110 && v < cam.y + H + 110)
-      glow(u, v - 8, 97, 0.18);
+      glow(u, v - 8, 97, 0.09);
   }
   ctx.restore();
   if (view !== 'play') return;

@@ -64,33 +64,46 @@ function callGame(a, { x, y, w, cx }, hint, c) {
     });
   }
 }
+// This fictional lab uses the UMass EHS order for the three items in this shift.
+const exitOrder = ['Gloves', 'Goggles', 'Coat'];
 function exitGame(a, { x, y, w, cx }, hint) {
+  const remaining = exitOrder.length - a.n;
   hint(
-    !a.n
-      ? 'End the shift at the lab exit.'
-      : 'Clean hands after PPE removal. Tap six bubbles to finish the puzzle.',
+    remaining
+      ? 'Follow the exit checklist. Choose the next item to remove.'
+      : 'Final step: hand hygiene. Tap all six bubbles.',
   );
   const u = cx - 81;
-  depth(u - 40, y + 72, 80, 126, '#9ebfd6');
-  person(S.hero, u, y + 186, 'down', 0, a.n ? 0 : 3, 3);
-  if (!a.n) {
-    ctx.save();
-    ctx.translate(cx + 50, y + 125);
-    ctx.scale(2, 2);
-    sink(0, 0);
-    ctx.restore();
-    btn(
-      'Remove gear',
-      cx - 13,
-      y + 156,
-      142,
-      37,
-      () => {
-        a.n = 1;
-        feedback('Time to wash up.');
-      },
-      'mint',
-    );
+  depth(u - 45, y + 70, 90, 132, '#d0e1e3', 4);
+  equipmentView(S.hero, u, y + 187, remaining);
+  if (remaining) {
+    const left = cx - 20;
+    badgeText(a.n + 1 + '/4   Remove ' + exitOrder[a.n].toLowerCase(), left, y + 70);
+    ['Coat', 'Gloves', 'Goggles'].forEach((item, i) => {
+      const top = y + 90 + i * 39;
+      if (exitOrder.indexOf(item) < a.n) {
+        depth(left, top, 148, 32, '#c2dbc9');
+        center(item + ' removed', left + 74, top + 12, jade);
+        return;
+      }
+      btn('Remove ' + item, left, top, 148, 33, () => {
+        if (item !== exitOrder[a.n])
+          return feedback(
+            'For this shift, remove ' +
+              exitOrder[a.n].toLowerCase() +
+              ' before the ' +
+              item.toLowerCase() +
+              '.',
+            true,
+          );
+        a.n++;
+        feedback(
+          a.n === 3
+            ? 'All PPE removed. Finish hand hygiene.'
+            : item + ' removed. Next up: ' + exitOrder[a.n].toLowerCase() + '.',
+        );
+      });
+    });
   } else {
     for (let i = 0; i < 6; i++) {
       const x0 = cx + 9 + (i % 3) * 43,

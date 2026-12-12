@@ -206,7 +206,7 @@ for (const [x, y, w] of [
   [24, 1, 9],
   [24, 9, 9],
 ])
-  fillTiles(x, y, w, 1, '=');
+  fixture('', x, y, w, 1, '', 'service');
 const people = [
   {
     id: 'dana',

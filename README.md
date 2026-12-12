@@ -42,6 +42,7 @@ The cases are fictional. These are visual puzzles, not laboratory instructions o
 
 - The gallery deliberately shows one example of each major white-cell type. Their proportions are artificial. See [Leeds Histology Guide](https://histology.leeds.ac.uk/home/blood/blood_wbc/) and [MedlinePlus](https://medlineplus.gov/ency/article/003657.htm).
 - Entry and exit illustrate [hand hygiene](https://www.cdc.gov/clean-hands/hcp/clinical-safety/index.html). Equipment depends on exposure risk. The bubble puzzle is not a timer.
+- The fictional exit checklist uses the three relevant items from the [UMass EHS PPE guide](https://ehs.umass.edu/sites/default/files/Donning%20and%20Doffing%20PPE%20for%20Biological%20Materials%20Fact%20Sheet.pdf). Local procedures vary.
 - Label matching illustrates two identifiers. The wheel assumes equal weights. Matching icons illustrates a fictional alert and cannot identify an organism.
 - The [quality control](https://www.law.cornell.edu/cfr/text/42/493.1256) puzzle shows a single simplified rule. Identifying a flag does not release a result.
 - Tracking codes cannot establish [transfusion compatibility](https://professionaleducation.blood.ca/en/transfusion/clinical-guide/pre-transfusion-testing). The call checks read-back discrepancies only.

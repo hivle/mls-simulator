@@ -1,6 +1,6 @@
 'use strict';
 function pairsGame(a, { x, y, w, cx }, hint) {
-  hint('Pair each unit with its tracking slip. Look for identical codes. This is a memory game.');
+  hint('Tap a unit and the slip with the same code. This checks tracking only.');
   if (a.until && t >= a.until) {
     a.chosen = [];
     a.until = 0;
@@ -10,7 +10,7 @@ function pairsGame(a, { x, y, w, cx }, hint) {
     const u = x + 13 + (i % 4) * cw,
       v = y + 69 + Math.floor(i / 4) * 54,
       bw = cw - 4,
-      open = a.preview || card.found || a.chosen.includes(i);
+      open = card.found || a.chosen.includes(i);
     const hover =
       !open &&
       !a.until &&
@@ -26,32 +26,22 @@ function pairsGame(a, { x, y, w, cx }, hint) {
             else feedback('Pair filed. ' + a.n + '/4 complete.');
           } else {
             a.until = t + 1050;
-            feedback('Different codes. Remember those positions.');
+            feedback('Different codes. Match the letter and both digits.');
           }
         }
       });
     depth(u, v, bw, 50, card.found ? sea : hover ? teal : mid, 3);
-    if (open) {
-      depth(u + 2, v + 2, bw - 4, 45, card.found ? '#b4dfc5' : card.unit ? '#f3c8b1' : '#c4d6e4');
+    {
+      depth(
+        u + 2,
+        v + 2,
+        bw - 4,
+        45,
+        card.found ? '#b4dfc5' : open ? gold : card.unit ? '#f3c8b1' : '#c4d6e4',
+      );
       center(card.unit ? 'UNIT' : 'SLIP', u + bw / 2, v + 10, mid);
       center(card.v, u + bw / 2, v + 23, ink, 2);
-    } else {
-      cross(u + bw / 2, v + 21, 2, fog);
-      center(i + 1, u + bw / 2, v + 34, white);
     }
   });
-  if (a.preview)
-    btn(
-      'Turn cards over',
-      cx - 78,
-      y + 182,
-      156,
-      29,
-      () => {
-        a.preview = false;
-        a.msg = 'No penalty for guessing. Find all four pairs.';
-      },
-      'mint',
-    );
-  else center(a.n + ' of 4 pairs', cx, y + 192, jade);
+  center(a.n + ' of 4 pairs', cx, y + 192, jade);
 }

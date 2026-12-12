@@ -38,8 +38,8 @@ function openStation(id) {
       a.second = (a.origin + 1 + num(3)) % 8;
       break;
     case 'heme': {
-      a.focus = 0;
-      a.clear = 2 + num(4);
+      a.msg =
+        'Use the arrows to compare examples. This gallery does not show normal cell proportions.';
       a.cells = [];
       for (let j = -2; j <= 2; j++)
         for (let i = -2; i <= 2; i++) {
@@ -69,13 +69,12 @@ function openStation(id) {
         ]),
         r,
       );
-      a.preview = true;
       break;
     case 'report':
       a.error = 1 + num(2);
       break;
     case 'wash':
-      if (!S.pins.includes('badge1'))
+      if (!practice && !S.pins.includes('badge1'))
         a.msg = 'One pin is still in the core lab. Go back now to find it, or finish your shift.';
       break;
   }
@@ -86,12 +85,12 @@ function feedback(msg, bad = false) {
   activity.msg = msg;
   announce = msg;
   focusId = '';
-  if (bad) {
+  if (bad && !practice) {
     S.miss++;
     S.errors++;
     checkpoint();
     chime('bad');
-  } else chime('good');
+  } else chime(bad ? 'bad' : 'good');
 }
 function solved() {
   activity.done = true;
@@ -107,7 +106,8 @@ function station() {
   if (!a.done)
     btn('Back', x + w - 61, y + 6, 53, 24, () => {
       activity = null;
-      go('play');
+      if (practice) endPractice();
+      else go('play');
     });
   else right('COMPLETE', x + w - 11, y + 15, teal);
   const hint = (str) => paragraph(str, cx, y + 43, w - 26, ink, 1, 'center', 3);
@@ -167,10 +167,10 @@ function station() {
       complete,
       'mint',
       1,
-      'Continue   +' + Math.max(40, 100 - S.errors * 15) + ' XP',
+      practice ? 'Back to rotations' : 'Continue   +' + Math.max(40, 100 - S.errors * 15) + ' XP',
     );
   } else {
-    depth(x + 10, y + 224, w - 20, 50, a.bad ? '#f1c9ae' : '#e2d9bd', 3);
+    depth(x + 10, y + 224, w - 20, 50, a.bad ? '#f1c9ae' : '#c2d9df', 3);
     if (a.msg) paragraph(a.msg, cx, y + 234, w - 34, a.bad ? '#7f362c' : jade, 1, 'center', 4);
     else center('Take your time. Tap a choice or use Tab and Enter.', cx, y + 239, mid);
     if (a.bad) center('Try again', cx, y + 260, '#873f32');

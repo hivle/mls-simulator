@@ -27,7 +27,8 @@ const cases = [
       'I remember a lot of people helping last night. The doctor told me it was bacterial meningitis.',
       'I never got to see the lab. Did you really find clues in those tiny dots? Thanks for looking out for me.',
     ],
-    ending: 'Jordan is feeling better. Your call helped the ER team connect the two findings.',
+    ending:
+      'Jordan is stable. Ren calls. A missing trial volunteer left a note with your old student number.',
     clues: ['Blood count flagged', 'Urgent message from Microbiology'],
     result: 'Lab alert',
   },
@@ -46,7 +47,7 @@ const cases = [
       'The nurse said a whole team worked through the night for me. Tell everyone I said thanks.',
     ],
     ending:
-      'The team knows the chemistry result is still on hold. The next shift will follow up.',
+      'The ER knows the hold stands. Sam calls. Someone just signed off on a release as Dana.',
     clues: ['Chemistry on hold', 'Unit tracking verified'],
     result: 'QC hold',
   },
@@ -82,6 +83,9 @@ const equipped = () => S.stage > steps().indexOf('gear') && S.stage <= steps().i
 const clock = () =>
   S.stage === steps().length - 1
     ? '07:00'
-    : ['22:40', '22:45', '22:50', '22:54', '23:01', '23:08', '23:14', '23:18', '23:22'][
-        S.stage
-      ] || '07:00';
+    : S.caseId
+      ? ['23:10', '23:15', '23:20', '23:35', '23:42', '23:50', '00:02', '00:10'][S.stage] ||
+        '07:00'
+      : ['22:40', '22:45', '22:50', '22:54', '23:01', '23:08', '23:14', '23:18', '23:22'][
+          S.stage
+        ] || '07:00';

@@ -26,7 +26,7 @@ function field(x, y, type, r) {
   }
 }
 function imageGame(a, { x, y, w, cx }, hint) {
-  hint('Compare the archived images. Match both the shape and the colour on the alert.');
+  hint('Pick the matching picture. Compare shape and colour. This is a visual puzzle.');
   const k = a.patterns[Math.min(a.n, 1)];
   field(cx - 78, y + 135, k, 48);
   center('Alert ' + Math.min(a.n + 1, 2) + '/2', cx - 78, y + 193, jade);

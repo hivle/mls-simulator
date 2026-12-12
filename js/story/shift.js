@@ -11,10 +11,11 @@ function go(next) {
   if (S && ['play', 'menu', 'station'].includes(next)) checkpoint();
 }
 function begin() {
+  selected = choice;
   S = {
     caseId: choice,
     hero: selected,
-    x: 12,
+    x: choice ? 16 : 12,
     y: 17,
     face: 'left',
     stage: 0,
@@ -31,6 +32,7 @@ function begin() {
   notify('Tap the gold marker to meet Dana.');
 }
 function resume() {
+  choice = selected = save.run.caseId;
   S = { ...save.run, pins: save.run.pins.slice() };
   activity = null;
   go('play');
@@ -51,6 +53,7 @@ function interact(o = nearby()) {
   if (view !== 'play' || !o || gap(S.x, S.y, o) > 1 || !available(o)) return;
   stopWalk();
   faceTo(o);
+  if (o.id === 'practice') return go('rotations');
   const id = o.id,
     c = cases[S.caseId];
   if (id.startsWith('badge')) {
@@ -75,6 +78,9 @@ function interact(o = nearby()) {
     return say(
       4,
       [
+        S.caseId
+          ? 'Jo, you have Chemistry. The ER is waiting on a result. Sam is checking the quality records upstairs.'
+          : 'Alex, you have Hematology. Ren just called from the print room. A study follow-up has vanished from the night report.',
         'Welcome, ' +
           cast[S.hero][0] +
           '. I am Dana, the lead medical laboratory technologist. We are on nights together.',
@@ -87,6 +93,7 @@ function interact(o = nearby()) {
   openStation(id);
 }
 function complete() {
+  if (practice) return endPractice();
   const id = objective(),
     reward = notes[id] ? Math.max(40, 100 - S.errors * 15) : 25;
   S.xp += reward;
@@ -101,7 +108,9 @@ function complete() {
       stars: Math.max(stars, old?.stars || 0),
       xp: Math.max(S.xp, old?.xp || 0),
     };
-    save.run = null;
+    save.lastLead = S.caseId;
+    save.routes[S.caseId] = null;
+    save.run = save.routes[1 - S.caseId];
     checkpoint();
     go('end');
     return;

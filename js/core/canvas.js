@@ -2,19 +2,19 @@
 const canvas = document.getElementById('game');
 let ctx = canvas.getContext('2d', { alpha: false });
 const statusLine = document.getElementById('status');
-const ink = '#202b40',
-  dark = '#141f34',
-  mid = '#3c516b',
-  edge = '#738ba1',
-  fog = '#b2c7ce',
-  paper = '#fff4d6',
-  white = '#fffcee',
-  gold = '#ffcc69',
+const ink = '#112f41',
+  dark = '#0b2135',
+  mid = '#294e63',
+  edge = '#63899b',
+  fog = '#abcbda',
+  paper = '#eef3ea',
+  white = '#fff9eb',
+  gold = '#ffc459',
   rust = '#b96840',
   red = '#e47c66',
-  teal = '#5fc3aa',
-  sea = '#307b7c',
-  jade = '#2d6066',
+  teal = '#52c9bc',
+  sea = '#147478',
+  jade = '#11565f',
   lilac = '#afa2ce',
   blue = '#74abe2';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -87,10 +87,9 @@ function sparkle(x, y, c = gold, s = 2) {
   rect(x, y - s, 1, 2 * s + 1, c);
 }
 function panel(x, y, w, h, c = ink, b = mid) {
-  depth(x + 1, y + 3, w, h, '#10203771', 4);
-  depth(x, y, w, h, dark, 4);
-  depth(x + 1, y + 1, w - 2, h - 2, b, 3);
-  depth(x + 2, y + 3, w - 4, h - 5, c, 2);
+  rect(x + 3, y + 4, w, h, '#0b213577');
+  rect(x, y, w, h, b);
+  rect(x + 2, y + 2, w - 4, h - 4, c);
 }
 function sprite(rows, x, y, pal) {
   rows.forEach((row, j) => {
@@ -179,6 +178,7 @@ const glyphs = {
   '&': '3649552250',
   '=': '14141414',
   '#': '147f147f14',
+  $: '244a7f5224',
   '"': '030003',
   '|': '7f',
   '*': '14083e0814',

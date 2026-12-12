@@ -63,6 +63,9 @@ function directory() {
       rect(a + i * d, b + j * d, d, d, col);
     }
   for (const [v, i, j] of [
+    ['East', 38, 6],
+    ['Class', 38, 12],
+    ['Garden', 38, 21],
     ['Core lab', 11, 4.3],
     ['Micro', 28.5, 4.2],
     ['Blood', 28.5, 12.1],
@@ -143,7 +146,8 @@ function endScreen() {
     y + 187,
     jade,
   );
-  btn('Explore MLT careers', x + 12, y + 199, w - 24, 25, () => go('careers'));
+  btn('Explore MLT careers', x + 12, y + 199, 118, 25, () => go('careers'), '', 1, 'Careers');
+  btn('Answer call', x + 136, y + 199, w - 148, 25, () => openInquiry(S.caseId), 'gold');
   btn('Title', x + 12, y + 228, 60, 34, () => {
     S = null;
     go('title');
@@ -161,7 +165,7 @@ function endScreen() {
     34,
     () => {
       choice = 1 - S.caseId;
-      selected = S.hero;
+      selected = choice;
       S = null;
       go('choose');
     },

@@ -1,6 +1,6 @@
 'use strict';
 function chemGame(a, { x, y, w, cx }, hint) {
-  hint('The green band shows the expected range. Select the one check outside the band.');
+  hint('Tap the dot outside the green band on each chart. A flag needs review.');
   const row = Math.min(a.n, 1),
     d = (w - 44) / 6;
   depth(x + 12, y + 69, w - 24, 112, ink);

@@ -137,17 +137,10 @@ function steer(d) {
 }
 function tapFloor(px, py) {
   if (view !== 'play') return;
-  const x = (px / cam.z + cam.x) / T,
-    y = (py / cam.z + cam.y) / T;
-  const gx = Math.floor(x),
-    gy = Math.floor(y);
-  const o =
-    places.find((p) => available(p) && !gap(gx, gy, p)) ||
-    places.find(
-      (p) =>
-        p.actor !== undefined && Math.abs(p.x + 0.5 - x) < 0.44 && p.y - y > 0 && p.y - y < 0.65,
-    ) ||
-    places.find((p) => p.art && p.y === gy + 1 && gx >= p.x && gx < p.x + p.w && y > gy + 0.36);
+  const [x, y] = worldAt(px, py);
+  const gx = round(x),
+    gy = round(y);
+  const o = places.find((p) => available(p) && !gap(gx, gy, p));
   if (o) return walkTo(o);
   if (walkable(gx, gy)) walkTo({ x: gx, y: gy, w: 1, h: 1 });
   else if (['G', 'D'].includes(tile(gx, gy))) notify(hintsForDoor());

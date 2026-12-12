@@ -1,6 +1,6 @@
 'use strict';
 function balanceGame(a, { x, y, w, cx }, hint) {
-  hint('Mirror the coloured dots across the centre of the training wheel.');
+  hint('Tap the opposite slot for each equal weight. Start with the first highlighted dot.');
   const bx = cx - 52,
     by = y + 140,
     r = 54;

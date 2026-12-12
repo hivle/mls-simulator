@@ -3,7 +3,7 @@
 // North is staff-only. The ER and waiting room are south of the public concourse.
 // A delivery window connects the hall to receiving, never to the open benches.
 const T = 24,
-  cols = 34,
+  cols = 44,
   rows = 24,
   mapW = T * cols,
   mapH = T * rows;
@@ -22,7 +22,56 @@ for (const x of [7, 16, 27]) fillTiles(x, 19, 2, 1, '.');
 fillTiles(7, 15, 2, 1, 'D');
 fillTiles(9, 12, 1, 2, 'G');
 for (const y of [4, 12]) fillTiles(23, y, 1, 2, '+');
+// The east wing connects to the public concourse only.
+fillTiles(34, 0, 10, 1, '#');
+fillTiles(34, 23, 10, 1, '#');
+fillTiles(43, 0, 1, 24, '#');
+fillTiles(33, 17, 1, 2, '.');
+for (const row of [8, 15, 19]) {
+  fillTiles(34, row, 9, 1, '#');
+  fillTiles(38, row, 2, 1, '.');
+}
 const objects = [];
+fixture(
+  'reading',
+  35,
+  3,
+  5,
+  1,
+  'Library',
+  'shelf',
+  'A medical library. The town archive keeps the old Meridian study catalogues.',
+);
+fixture(
+  'practice',
+  36,
+  10,
+  5,
+  1,
+  'Rotations',
+  'desk',
+  'Use this desk to practice any department.',
+);
+fixture(
+  'garden',
+  37,
+  21,
+  3,
+  1,
+  'Atrium',
+  'plant',
+  'A quiet garden where night staff take their breaks.',
+);
+for (const [x, y, art] of [
+  [35, 17, 'plant'],
+  [41, 17, 'seats'],
+  [35, 5, 'desk'],
+  [41, 4, 'plant'],
+  [41, 13, 'plant'],
+  [35, 13, 'seats'],
+])
+  fixture('', x, y, 1, 1, '', art);
+
 function fixture(id, x, y, w, h, label, art, desc = '') {
   objects.push({ id, x, y, w, h, label, art, desc });
   fillTiles(x, y, w, h, '=');
@@ -208,6 +257,7 @@ const places = [...people, ...objects.filter((o) => o.id), ...badges, ...islands
 const locate = (id) => places.find((o) => o.id === id);
 const tile = (x, y) => floor[y]?.[x] || '#';
 function room(x, y) {
+  if (x > 33) return y < 8 ? 'Library' : y < 15 ? 'Teaching' : y < 20 ? 'East wing' : 'Atrium';
   if (y >= 20) return x < 12 ? 'Emergency' : x < 23 ? 'Collection' : 'Staff room';
   if (y >= 15) return 'Concourse';
   if (x > 23) return y < 8 ? 'Microbiology' : 'Blood bank';
@@ -215,7 +265,7 @@ function room(x, y) {
   if (y > 9) return x < 19 ? 'Receiving' : 'Reporting';
   return 'Core lab';
 }
-const trim = '#5e788a',
-  steel = '#9bb0ba',
-  porcelain = '#e3eae2',
-  glass = '#365777';
+const trim = '#39687d',
+  steel = '#7ca6b9',
+  porcelain = '#e1eeec',
+  glass = '#164459';

@@ -3,18 +3,14 @@ function render() {
   buttons = [];
   rect(0, 0, W, H, dark);
   if (view === 'title') titleScreen();
+  else if (view === 'inquiry') drawInquiry();
   else if (view === 'dash') drawDash();
   else if (view === 'end') endScreen();
   else if (view === 'careers') {
     outside(true);
     careers();
   } else {
-    if (
-      !S ||
-      ['choose', 'confirm'].includes(view) ||
-      (view === 'guide' && guideReturn === 'title')
-    )
-      outside();
+    if (!S || view === 'choose' || (view === 'guide' && guideReturn === 'title')) outside();
     else scene();
     if (view === 'play') hud();
     else if (view === 'choose') choose();
@@ -24,6 +20,7 @@ function render() {
       station();
     } else if (view === 'guide') guide();
     else if (view === 'menu') pauseScreen();
+    else if (view === 'rotations') rotationsScreen();
     else if (view === 'map') directory();
     else if (view === 'journal') journal();
     else if (view === 'confirm') confirmNew();
@@ -40,7 +37,9 @@ function render() {
         ? dialog.name + '. ' + dialog.lines[dialog.i]
         : view === 'station'
           ? stationTitles[activity.id] + '. ' + activity.msg
-          : view;
+          : view === 'inquiry'
+            ? inquiry.card?.body || leadHint()
+            : view;
   const spoken = [info, announce, focusId].filter(Boolean).join('. ');
   if (statusLine.textContent !== spoken) statusLine.textContent = spoken;
 }
@@ -52,6 +51,10 @@ function loop(now) {
     t = now;
     anim = reduced ? 0 : t;
     if (view === 'play') move();
+    if (view === 'inquiry') {
+      moveInquiry();
+      render();
+    }
     if (view === 'dash') advanceDash(now);
     if (['dash', 'title', 'play', 'station', 'talk', 'end'].includes(view)) render();
   }
@@ -85,6 +88,7 @@ canvas.addEventListener('pointerdown', (e) => {
   }
   if (target) return click(target);
   if (view === 'talk') advance();
+  else if (view === 'inquiry' && !inquiry.card) tapTown(p.x, p.y);
   else if (view === 'play') tapFloor(p.x, p.y);
   render();
 });

@@ -40,10 +40,9 @@ function btn(id, x, y, w, h, fn, kind = '', s = 1, title = id) {
           : kind === 'warn'
             ? ['#a84d43', red, '#6a3945']
             : [mid, '#6e8ba2', '#2b3d59'];
-  depth(x, y, w, h, dark, 3);
-  depth(x + 1, y + 1, w - 2, h - 2, lo, 2);
-  depth(x + 1, y + 1, w - 2, h - 5, hover ? hi : base, 2);
-  rect(x + 3, y + 1, w - 6, 1, hover ? white : hi);
+  rect(x, y + 2, w, h - 2, lo);
+  rect(x, y, w, h - 3, hover ? hi : base);
+  if (hover) rect(x, y, 3, h - 3, gold);
   center(title, x + w / 2, y + (h - 7 * s) / 2 - 1, darkText ? ink : white, s);
 }
 function badgeText(txt, x, y, bg = jade, c = white) {
@@ -68,8 +67,10 @@ function backdrop(strength = '#101c32aa') {
 function sheet(w, h, head, sub = '') {
   const x = round((W - w) / 2),
     y = round((H - h) / 2);
-  panel(x, y, w, h, paper, '#ac9274');
-  depth(x + 3, y + 3, w - 6, 31, ink, 1);
+  panel(x, y, w, h, paper, '#507f90');
+  rect(x + 3, y + 3, w - 6, 31, ink);
+  rect(x + 3, y + 34, w - 6, 3, sea);
+  rect(x + 3, y + 34, 34, 3, teal);
   text(head, x + 13, y + 12, white, 2);
   if (sub) right(sub, x + w - 13, y + 15, gold);
   return { x, y, w, h, cx: x + w / 2 };

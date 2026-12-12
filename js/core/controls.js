@@ -1,5 +1,11 @@
 'use strict';
 function escape() {
+  if (practice) return endPractice();
+  if (view === 'rotations') return go('menu');
+  if (view === 'inquiry') {
+    leaveOverlay();
+    return;
+  }
   if (view === 'careers') go('end');
   else if (view === 'guide') go(guideReturn);
   else if (['menu', 'journal', 'map'].includes(view)) go('play');
@@ -7,7 +13,7 @@ function escape() {
   else if (view === 'station' && !activity.done) {
     activity = null;
     go('play');
-  } else if (['choose', 'confirm', 'dash'].includes(view)) go('title');
+  } else if (['choose', 'dash'].includes(view)) go('title');
 }
 function click(b) {
   if (!b) return;
@@ -38,6 +44,30 @@ function keyboard(e) {
     return;
   e.preventDefault();
   if (e.repeat) return;
+  if (view === 'inquiry') {
+    if (!inquiry.card && d) {
+      const [dx, dy] = directions[d],
+        q = inquiry;
+      if (townPassable(q.x + dx, q.y + dy)) {
+        q.target = null;
+        q.route = [[q.x + dx, q.y + dy]];
+        q.last = t;
+      }
+      return;
+    }
+    if (!inquiry.card && k === 'KeyM') {
+      inquiry.card = { type: 'map' };
+      render();
+      return;
+    }
+    if (!inquiry.card && k === 'KeyJ') {
+      inquiry.card = { type: 'bag', page: 0 };
+      render();
+      return;
+    }
+    if (inquiry.card?.key === 'escape' && d)
+      return click(buttons.find((b) => b.id.toLowerCase() === d));
+  }
   if (view === 'dash' && d && !dash.over) {
     changeLane(d === 'left' || d === 'up' ? -1 : 1);
   } else if (k === 'Tab') focusNext(e.shiftKey ? -1 : 1);
@@ -58,7 +88,10 @@ function keyboard(e) {
       return;
     }
     if (view === 'title') return click(buttons[0]);
-    if (view === 'choose') begin();
+    if (view === 'choose')
+      return click(buttons.find((b) => b.id === 'Clock in' || b.id === 'After hours'));
+    else if (view === 'inquiry')
+      return click(buttons.find((b) => b.id === 'Close') || buttons[0]);
     else if (view === 'station' && !activity.done) focusId = buttons[1]?.id || '';
     else if (['talk', 'play', 'station'].includes(view)) use();
     else if (view === 'end') {

@@ -1,126 +1,150 @@
 'use strict';
-let mapImage;
-// Equipment above a counter can hide the feet of someone walking behind it.
-const raised = objects.filter((o) =>
-  ['island', 'cart', 'sink', 'locker', 'receive', 'spin', 'report', 'hatch'].includes(o.art),
-);
-function foreground(x, y) {
-  for (const o of raised) {
-    const top = o.y * T;
-    if (y < top - T || y > top || x + 11 < o.x * T || x - 11 > (o.x + o.w) * T) continue;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x - 11, top - T, 22, T + 3);
-    ctx.clip();
-    drawObject(o);
-    detailFixtures([o]);
-    ctx.restore();
-  }
+const hospitalProps = new Map();
+for (const obj of objects) {
+  for (let row = 0; row < obj.h; row++)
+    for (let col = 0; col < obj.w; col++)
+      hospitalProps.set((obj.y + row) * cols + obj.x + col, { obj, index: row * obj.w + col });
+}
+const wardLights = [
+  [3, 18],
+  [9, 16],
+  [14, 18],
+  [20, 17],
+  [28, 18],
+  [6, 21],
+  [16, 21],
+  [27, 21],
+  [5, 12],
+  [12, 13],
+  [18, 9],
+  [5, 4],
+  [10, 6],
+  [17, 4],
+  [28, 4],
+  [27, 12],
+  [38, 17],
+  [40, 11],
+  [39, 5],
+];
+function wardLight(x, y) {
+  let brightness = 0;
+  for (const [a, b] of wardLights)
+    brightness = Math.max(brightness, 1 - ((a - x) ** 2 + (b - y) ** 2) / 13);
+  return brightness;
+}
+function wardTile(x, y, heroX, heroY, queue) {
+  const [u, v] = project(x, y),
+    code = tile(x, y);
+  if (u - cam.x < -36 || u - cam.x > W + 36 || v - cam.y < -20 || v - cam.y > H + 80) return;
+  const closed = 'GD'.includes(code) && !walkable(x, y);
+  const behind = y <= heroY && x <= heroX;
+  const glowLevel = wardLight(x, y);
+  let base =
+    x > 33
+      ? '#50636d'
+      : y >= 20
+        ? '#85665c'
+        : y > 14
+          ? '#52657b'
+          : x > 23
+            ? y > 8
+              ? '#645171'
+              : '#436875'
+            : '#426077';
+  floorTile(u, v, base, glowLevel);
+  if (code === '#' || closed) {
+    const west = tile(x, y - 1) === '#' && tile(x, y + 1) === '#';
+    const height = y === 0 || x === 0 || behind || closed;
+    stageItem(queue, x, y, () => {
+      if (!height) {
+        block(-0.5, -0.5, 0, 1, 1, 7, '#547284', '#25405a');
+        return;
+      }
+      if (closed) {
+        block(-0.5, -0.5, 0, 1, 1, 39, trim);
+        block(-0.44, 0.51, 11, 0.88, 0.04, 21, glass, glass);
+        block(-0.3, 0.55, 18, 0.6, 0.04, 4, red, red);
+      } else wallPanel(west ? 'west' : 'north', (x + y) % 5 < 2);
+    });
+  } else if (code === '=') {
+    const data = hospitalProps.get(y * cols + x);
+    stageItem(queue, x, y, () => {
+      if (Math.abs(u - (W / 2 + cam.x)) < 26 && v > cam.y + H / 2 + 12 && v < cam.y + H / 2 + 64)
+        ctx.globalAlpha = 0.5;
+      isoFixture(data?.obj.art || 'shelf', data?.index ?? x);
+    });
+  } else if (code === 'D' || code === 'G' || code === '+') diamond(u, v, teal, 10);
 }
 function scene() {
-  if (!mapImage) {
-    mapImage = document.createElement('canvas');
-    mapImage.width = 2 * mapW;
-    mapImage.height = 2 * mapH;
-    const main = ctx;
-    ctx = mapImage.getContext('2d');
-    ctx.scale(2, 2);
-    building();
-    ctx = main;
-  }
   const f = motion ? clamp((t - motion.start) / motion.duration, 0, 1) : 1;
-  const X = (motion ? motion.x + (S.x - motion.x) * f : S.x) * T + T / 2,
-    Y = (motion ? motion.y + (S.y - motion.y) * f : S.y) * T + 21;
-  const z = Math.max(1, W / mapW, (H - 72) / mapH),
-    vw = W / z,
-    vh = H / z;
-  // Look a little farther north near the benches to keep room signs below the HUD.
-  const headroom = clamp((8 * T - Y) / 3, 0, 18);
-  cam = {
-    z,
-    x: round(clamp(X - vw / 2, 0, Math.max(0, mapW - vw))),
-    y: round(clamp(Y - 9 - headroom - vh / 2, -35 / z, mapH - vh + 39 / z)),
-  };
+  const x = motion ? motion.x + (S.x - motion.x) * f : S.x,
+    y = motion ? motion.y + (S.y - motion.y) * f : S.y;
+  track(x, y, 15);
+  const queue = [];
   ctx.save();
-  ctx.scale(z, z);
   ctx.translate(-cam.x, -cam.y);
-  ctx.drawImage(mapImage, 0, 0, mapW, mapH);
-  indicators();
-  const open = S.stage >= 2 && !equipped();
-  for (const j of [0, 1]) {
-    const x = (7 + j) * T,
-      y = 15 * T;
-    if (!open) {
-      rect(x, y, 24, 24, mid);
-      rect(x + 1, y + 1, 22, 21, trim);
-      rect(x + 4, y + 4, 16, 10, glass);
-      rect(x + 4, y + 4, 16, 2, blue);
-    }
-    if (!open) {
-      line(x + 5, y + 12, x + 11, y + 6, '#8caac2');
-      rect(x + 5, y + 2, 13, 1, fog);
-      rect(x + (j ? 2 : 20), y + 12, 2, 6, porcelain);
-    } else for (let index = 0; index < 4; index++) rect(x, y + 4 + 4 * index, 24, 1, trim);
-    rect(x, y + 19, 24, 2, open ? teal : red);
-  }
-  if (!equipped()) {
-    rect(9 * T, 12 * T, 24, 48, mid);
-    for (let j = 0; j < 2; j++) {
-      rect(9 * T + 2, (12 + j) * T + 1, 20, 22, trim);
-      rect(9 * T + 6, (12 + j) * T + 5, 12, 12, glass);
-    }
-    rect(9 * T + 3, 13 * T - 2, 18, 3, red);
-  }
-  avatar(S.caseId ? 7 : 6, 3 * T, 20 * T + 5, 1);
-  rect(3 * T - 15, 20 * T + 23, 30, 2, '#bfdce1');
-  rect(3 * T - 11, 20 * T + 23, 17, 1, '#ebf0df');
-  for (const n of badges)
-    if (available(n)) {
-      pin(n.x * T + 12, n.y * T + 11 + round(Math.sin(anim / 400 + n.x)));
-      if (anim % 1800 < 680) sparkle(n.x * T + 19, n.y * T + 4, white, 1);
-    }
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) wardTile(i, j, x, y, queue);
   let ax = S.x,
     ay = S.y;
   for (const d of path) {
     ax += directions[d][0];
     ay += directions[d][1];
-    depth(ax * T + 9, ay * T + 9, 6, 6, sea, 1);
-    rect(ax * T + 10, ay * T + 10, 4, 4, white);
+    const [u, v] = project(ax, ay);
+    diamond(u, v, gold, 5);
   }
-  const actors = people.map((p) => ({
-    x: p.x * T + 12,
-    y: p.y * T + 21,
-    id: p.actor,
-    dir: 'down',
-    gear: p.actor === 9 ? 3 : 0,
-  }));
-  actors.push({ x: X, y: Y, id: S.hero, dir: S.face, gear: equipped() ? 3 : 0, player: true });
-  actors.sort((a, b) => a.y - b.y);
-  for (const a of actors) {
-    oval(a.x, a.y, 10, 3, '#26334d42');
-    if (a.player) {
-      oval(X, Y, 10, 3, sea);
-      oval(X, Y, 8, 2, '#a8eacb');
-    }
-    person(
-      a.id,
-      a.x,
-      a.y,
-      a.dir,
-      a.player && motion && !reduced ? Math.floor(anim / 86) % 4 : 0,
-      a.gear,
-    );
-    if (a.player) foreground(a.x, a.y);
+  for (const n of badges)
+    if (available(n))
+      stageItem(queue, n.x, n.y, () => {
+        glow(0, -10, 26);
+        pin(0, -11 + round(Math.sin(anim / 400)));
+      });
+  for (const a of people)
+    stageItem(queue, a.x, a.y, () => isoActor(a.actor, 'down', 0, a.actor === 9 ? 3 : 0));
+  stageItem(
+    queue,
+    x,
+    y,
+    () =>
+      isoActor(
+        S.hero,
+        S.face,
+        motion && !reduced ? Math.floor(anim / 86) % 4 : 0,
+        equipped() ? 3 : 0,
+        true,
+      ),
+    1,
+  );
+  paintStage(queue);
+  for (const [a, b] of wardLights) {
+    const [u, v] = project(a, b);
+    if (u > cam.x - 110 && u < cam.x + W + 110 && v > cam.y - 110 && v < cam.y + H + 110)
+      glow(u, v - 8, 97, 0.18);
   }
   ctx.restore();
   if (view !== 'play') return;
+  for (const o of places) {
+    if (!available(o)) continue;
+    const [u, v] = project(o.x + (o.w - 1) / 2, o.y + (o.h - 1) / 2);
+    const px = u - cam.x,
+      py = v - cam.y;
+    if (px < 0 || px > W || py < 47 || py > H + 5) continue;
+    if (o.actor !== undefined || o.id.startsWith('badge'))
+      hit('Visit ' + o.label, px - 12, py - 53, 24, 54, () => walkTo(o));
+    if (o.art && Math.abs(px - W / 2) > 42 && py > 97 && py < H - 12) {
+      const size = width(o.label) + 12;
+      rect(px - size / 2, py - 64, size, 13, '#102438ed');
+      center(o.label, px, py - 61, paper);
+      hit('Inspect ' + o.label, px - size / 2, py - 64, size, 24, () => walkTo(o));
+    }
+  }
   const goal = locate(objective());
-  const gx = ((goal.x + goal.w / 2) * T - cam.x) * z,
-    gy = (goal.y * T - cam.y) * z;
-  const targetY = gy + (goal.h * T * z) / 2;
+  const [a, b] = project(goal.x + (goal.w - 1) / 2, goal.y + (goal.h - 1) / 2);
+  const gx = a - cam.x,
+    gy = b - cam.y - 63,
+    targetY = b - cam.y;
   const symbol =
     gx < 0 ? 'left' : gx > W ? 'right' : targetY < 31 ? 'up' : targetY > H - 39 ? 'down' : '!';
-  const anchorY = symbol === '!' ? gy - (goal.art ? 15 : 27) * z : targetY;
+  const anchorY = symbol === '!' ? gy - 8 : targetY;
   const mx = clamp(gx, 13, W - 13);
   const top = notice && t <= noticeEnd && Math.abs(mx - W / 2) < width(notice) / 2 + 22 ? 70 : 47;
   const bottom = pad && mx < 114 ? H - 126 : H - 54;

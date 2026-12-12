@@ -1,24 +1,39 @@
-# MLS Quest
+# MLS Quest · The Control Group
 
-Download the repository, extract it and open **index.html** in a browser. Keep the CSS and JavaScript folders beside it. No build or server is required.
+A two-lead hospital mystery with an isometric hospital, a walkable town and nine practice activities. The game runs offline and draws its own pixel art. No package installation, build step or server is needed.
 
-Choose **Start shift** to play one of two cases. Use arrows or WASD to walk, E to interact, Q to navigate to the objective and J for your notebook. You can also tap the floor and controls. **Night Dash** is a separate arcade run. Switch lanes to collect stars and avoid barriers.
+## Play
 
-## Find the code
+Download the repository using **Code → Download ZIP**, extract it and open **index.html** in Chrome or Edge. Keep the CSS and JS directories beside it. Saves are local to the browser and address.
 
-| Where | What to edit |
+- Choose Alex for Hematology or Jo for Chemistry. Use **Menu → Title screen → Switch lead** to change routes. Each shift has its own checkpoint. An interrupted station restarts at its beginning.
+- Walk with WASD or the arrow keys, or tap a floor tile. Use **E** to interact, **Q** to follow the objective, **J** for notes, **M** for the map and **Esc** to go back. Tab and Enter select buttons.
+- Use **Menu → Rotations** to practise any station with either lead. Practice does not change the story score.
+- Answer the call at the end of a shift. Choose **After hours** on the title screen to return to the investigation. A numbered destination sends your character to that hotspot. **Map → Walk outside** lets you explore on foot. Tap a building sign to enter or use the map for fast travel.
+- Play both routes. Compare discoveries in **Notes** and switch perspectives when a clue belongs to the other lead. **Night Dash** is an independent arcade run.
+
+## Source map
+
+| Folder | What lives there |
 | --- | --- |
-| [Character art](js/art/characters.js) | Palettes, faces, uniforms, walk poses and portrait frames |
-| [Hospital art](js/art/hospital-interior.js) | Rooms, equipment and lighting |
-| [Floor plan](js/hospital/floor-plan.js) | Doors, stations and character positions |
-| [Case scripts](js/story/cases.js) | Case order, dialogue and learning notes |
-| [Stations](js/stations/) | Individual activities including the [blood film](js/stations/blood-film.js) |
-| [Night Dash](js/arcade/night-dash.js) | Arcade scoring, movement and obstacles |
-| [Interface](js/ui/) | Menus, controls on screen and results |
-| [Core](js/core/) | Canvas, input, audio and save handling |
-| [Main loop](js/main.js) | Startup, scene switching and animation |
+| [js/art](js/art/) | [Cast and animation](js/art/characters.js), [projection and lighting](js/art/isometric.js), [bench equipment](js/art/fixtures.js), [blood cells](js/art/blood-cells.js), [town interiors](js/art/town.js), [street facades](js/art/streets.js) and [cutaways](js/art/story-panels.js) |
+| [js/hospital](js/hospital/) | Floor plan, pathfinding, access rules and scene composition |
+| [js/story](js/story/) | Clinical cases, shift progression, evidence and location actions. Contains spoilers. |
+| [js/investigation](js/investigation/) | Walking, interaction, puzzles and the finale |
+| [js/stations](js/stations/) | One file per activity or related pair, plus the shared station controller and practice menu |
+| [js/ui](js/ui/) | Menus, journal, floor directory and results |
+| [js/core](js/core/) | Drawing primitives, bitmap lettering, input, local saves and synthesized audio |
+| [js/arcade](js/arcade/) | Night Dash |
+| [css](css/) | Full-screen layout and canvas presentation |
+| [tests](tests/) | Browser simulation, case walkthroughs, investigation, map and save regression tests |
 
-The classic scripts share one browser scope and load in the order listed in index.html. Keep main.js last. Run `node tests/game.cjs` from this directory to exercise the game without installing packages.
+The HTML shell loads classic scripts in dependency order to support opening the game directly from disk. [main.js](js/main.js) loads last and owns the render loop. Keep new filenames in index.html so tests and the offline export load the same code.
+
+## Development
+
+Run `node tests/game.cjs` from the project root with Node 22. The tests simulate input at desktop and mobile sizes without rendering pixels. Check artwork separately in a browser.
+
+To export an optional portable single HTML file, run `node tools/export.cjs`. It creates `dist/MLS-Quest.html`. Edit the source files, then regenerate that copy.
 
 ## Educational scope
 

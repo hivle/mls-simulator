@@ -3,9 +3,9 @@ function gearGame(a, { x, y, w, cx }, hint) {
   const list = ['Hands', 'Coat', 'Goggles', 'Gloves'];
   hint('Clean hands before PPE. Use soap and water for visible dirt. Follow local policy.');
   const px = x + round(w * 0.23);
-  depth(x + 13, y + 68, round(w * 0.39), 136, '#91adb1', 4);
-  depth(x + 17, y + 72, round(w * 0.39) - 8, 128, '#587588', 3);
-  for (let j = 0; j < 3; j++) rect(px - 16, y + 79 + j * 4, 32, 2, mid);
+  depth(x + 13, y + 68, round(w * 0.39), 136, '#82acc4', 4);
+  depth(x + 17, y + 72, round(w * 0.39) - 8, 128, '#9ebfd6', 3);
+  silhouette('#8bb0c8', x + 17, y + 140, x + 17, y + 200, x + 62, y + 200);
   oval(px, y + 188, 26, 5, mid);
   person(S.hero, px, y + 187, 'down', 0, Math.max(0, a.n - 1), 3);
   const l = x + round(w * 0.47),

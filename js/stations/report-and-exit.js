@@ -2,7 +2,7 @@
 function callGame(a, { x, y, w, cx }, hint, c) {
   hint(
     a.n === 0
-      ? 'Select the two new findings to send to the ER.'
+      ? 'Select both updates: ' + c.clues.join(' and ') + '.'
       : a.n === 1
         ? 'Dr. Okoye repeats your message. Tap the line that changed.'
         : 'The corrected message matches the record.',
@@ -51,7 +51,7 @@ function callGame(a, { x, y, w, cx }, hint, c) {
         a.n++;
         solved();
       });
-      depth(x + 11, b, w - 22, 32, h ? '#bedecb' : '#e6d8b8', 2);
+      depth(x + 11, b, w - 22, 32, h ? '#bedecb' : '#cee0e2', 2);
       text(labels[i], x + 17, b + 12, mid);
       center(v, x + w * 0.36, b + 12, ink);
       center(
@@ -70,7 +70,7 @@ function exitGame(a, { x, y, w, cx }, hint) {
       : 'Clean hands after PPE removal. Tap six bubbles to finish the puzzle.',
   );
   const u = cx - 81;
-  depth(u - 40, y + 72, 80, 126, '#95afb1');
+  depth(u - 40, y + 72, 80, 126, '#9ebfd6');
   person(S.hero, u, y + 186, 'down', 0, a.n ? 0 : 3, 3);
   if (!a.n) {
     ctx.save();

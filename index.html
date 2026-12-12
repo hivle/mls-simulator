@@ -41,20 +41,30 @@ function rect(x,y,w,h,c){
   if(w>0&&h>0){ctx.fillStyle=c;ctx.fillRect(round(x),round(y),round(w),round(h))}
 }
 function depth(x,y,w,h,c,r=2){
-  r=Math.min(r,Math.floor(Math.min(w,h)/2));
-  rect(x+r,y,w-2*r,h,c);
-  for(let i=0;i<r;i++){
-    rect(x+i,y+r-i,1,h-2*(r-i),c);
-    rect(x+w-1-i,y+r-i,1,h-2*(r-i),c);
+  if(w<=0||h<=0)return;
+  // Shape silhouettes on a half-unit grid, keeping flat fills and crisp steps.
+  r=Math.min(r,w/2,h/2);
+  if(r<=0){rect(x,y,w,h,c);return}
+  ctx.fillStyle=c;
+  ctx.fillRect(x,y+r,w,h-2*r);
+  for(let i=0;i<r;i+=.5){
+    const d=r-i-.25;
+    const inset=round(2*(r-Math.sqrt(r*r-d*d)))/2;
+    ctx.fillRect(x+inset,y+i,w-2*inset,.5);
+    ctx.fillRect(x+inset,y+h-i-.5,w-2*inset,.5);
   }
 }
 function line(x,y,u,v,c,s=1){
-  const n=Math.max(Math.abs(u-x),Math.abs(v-y),1);
-  for(let i=0;i<=n;i++) rect(x+(u-x)*i/n,y+(v-y)*i/n,s,s,c);
+  const n=Math.ceil(Math.max(Math.abs(u-x),Math.abs(v-y),1)*2);
+  ctx.fillStyle=c;
+  for(let i=0;i<=n;i++)ctx.fillRect(round(2*(x+(u-x)*i/n))/2,round(2*(y+(v-y)*i/n))/2,s,s);
 }
 function oval(x,y,rx,ry,c){
-  for(let i=-ry;i<=ry;i++){
-    const a=round(rx*Math.sqrt(1-i*i/(ry*ry)));rect(x-a,y+i,a*2+1,1,c);
+  ctx.fillStyle=c;
+  for(let i=-ry;i<=ry+.5;i+=.5){
+    const d=(i-.25)/(ry+.5);
+    const a=round((2*rx+1)*Math.sqrt(Math.max(0,1-d*d)))/2;
+    ctx.fillRect(x+.5-a,y+i,a*2,.5);
   }
 }
 function cross(x,y,s,c){rect(x-s,y-s*3,s*2,s*6,c);rect(x-s*3,y-s,s*6,s*2,c)}
@@ -320,6 +330,11 @@ function drawUniform(p,side,back,step,gear){
   depth(-u,27,2*u,bottom-27,seam,2);rect(-u+1,29,2*u-2,bottom-30,lo);
   rect(-u+2,29,2*u-5,bottom-32,c);rect(-u+2,31,2,bottom-35,hi);
   rect(-u+2,bottom-3,5,1,lo);rect(u-5,bottom-6,4,1,seam);
+  rect(-u+2,bottom-2,2*u-4,1,lo);
+  if(!side&&!back){
+    rect(-u+3,36,5,5,lo);
+    rect(-u+3,36,5,1,hi);
+  }
   rect(-4,24,8,7,shade);rect(-3,27,6,4,skin);
   if(side){rect(-3,25,4,4,shade);rect(-3,27,7,2,shirt)}
   if(side){
@@ -752,10 +767,14 @@ function bench(x,y,w){
   }
   rect(x,y+1,w,12,mid);rect(x+1,y+2,w-2,8,porcelain);rect(x+1,y+10,w-2,2,steel);
   rect(x+1,y+2,w-2,1,white);
+  rect(x+2,y+9,w-4,1,'#aec4ca');
+  rect(x+w-5,y+3,3,6,'#c2d1d2');
 }
 function screen(x,y,type=0){
   rect(x-6,y-2,13,3,trim);rect(x-2,y-6,5,5,mid);
   depth(x-11,y-18,23,15,ink);rect(x-9,y-16,19,10,glass);
+  rect(x-9,y-16,19,1,'#ffffff24');
+  rect(x+7,y-5,2,1,teal);
   for(let i=0;i<3;i++)rect(x-7,y-14+i*3,type?3:11-2*i,1,i===1?gold:teal);
   if(type)for(let i=0;i<4;i++)rect(x-2+3*i,y-9-i,2,2+i,i%2?teal:blue);
   rect(x+7,y-5,2,1,teal);rect(x-10,y+2,17,4,trim);rect(x-9,y+2,15,2,steel);

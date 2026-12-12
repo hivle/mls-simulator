@@ -27,14 +27,14 @@ function load(width,height,storage={}){
     const e={code,preventDefault:noop};events.keydown(e);events.keyup(e);
   }
   function tap(x,y){
-    const e={isPrimary:true,pointerId:1,button:0,preventDefault:noop,clientX:x*width/canvas.width,clientY:y*height/canvas.height};
+    const e={isPrimary:true,pointerId:1,button:0,preventDefault:noop,clientX:x*width/run('W'),clientY:y*height/run('H')};
     events.pointerdown(e);events.pointerup(e);
   }
   function press(name){
     const all=run('buttons');
     const b=all.find(o=>o.id===name);
     assert.ok(b,'Missing '+name+' in '+run('view')+' among '+all.map(o=>o.id).join(', '));
-    assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=canvas.width+1&&b.y+b.h<=canvas.height+1,'Off screen '+name);
+    assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=run('W')+1&&b.y+b.h<=run('H')+1,'Off screen '+name);
     tap(b.x+b.w/2,b.y+b.h/2);
   }
   function arrive(){
@@ -106,6 +106,8 @@ function play(caseId,w,h){
     }
     if(id==='doctor'){
       g.key('KeyJ');g.press('Go to task');
+    }else if(id==='micro'||id==='blood'||id==='heme'){
+      g.press('Walk to '+g.run('locate(objective()).label'));
     }else if(j%2)g.key('KeyQ');
     else g.press('Follow objective');
     g.arrive();

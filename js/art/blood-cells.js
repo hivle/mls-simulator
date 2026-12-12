@@ -10,14 +10,11 @@ const whiteCellGuide = [
   ['Basophil', 'Deep blue-purple granules obscure the nucleus.'],
 ];
 function drawWhiteCell(x, y, type) {
-  // Snap both edges of a row to the backing grid, including in the loupe.
   function oval(cx, cy, rx, ry, color) {
     ctx.fillStyle = color;
-    const height = Math.round(ry * 2);
-    for (let row = -height; row <= height; row++) {
-      const half = Math.round(2 * rx * Math.sqrt(1 - (row / (height + 0.5)) ** 2));
-      ctx.fillRect(cx - half / 2, cy + row / 2, half + 0.5, 0.5);
-    }
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
   const radius = [8, 6, 10, 9, 9][type],
     nucleus = '#59366f';
@@ -32,8 +29,7 @@ function drawWhiteCell(x, y, type) {
       const u = round(Math.cos(angle) * rad * 2) / 2,
         v = round(Math.sin(angle) * rad * 2) / 2;
       if (avoidLobes && Math.abs(Math.abs(u) - 3) < 2.6 && Math.abs(v) < 4) continue;
-      ctx.fillStyle = color;
-      ctx.fillRect(x + u - size / 2, y + v - size / 2, size, size);
+      oval(x + u, y + v, size * 0.54, size * 0.49, color);
     }
   }
   switch (type) {

@@ -26,8 +26,8 @@ function drawMemory(key, cx, y) {
     }
     rect(-132, 51, 264, 23, '#77423f');
     lampCone(0, 6);
-    person(0, -51, 100, 'right', 0, 0, 2.6);
-    person(1, 51, 100, 'left', 0, 0, 2.6);
+    speakerPortrait(0, -76, 1, 72, 72, 1);
+    speakerPortrait(1, 4, 1, 72, 72, 1);
     rect(-132, 64, 264, 10, '#d28c65');
     rect(-16, 51, 32, 14, ink);
     for (const dx of [-7, 7]) oval(dx, 58, 3, 3, steel);
@@ -40,8 +40,8 @@ function drawMemory(key, cx, y) {
   } else {
     rect(-124, 5, 248, 64, mid);
     for (let i = 0; i < 6; i++) rect(-118 + 42 * i, 5, 5, 64, ink);
-    person(10, 12, 68, 'left', 0, 0, 1.7);
-    person(1, -20, 68, 'right', 0, 0, 1.7);
+    speakerPortrait(10, -76, 1, 72, 72, 1);
+    speakerPortrait(1, 4, 1, 72, 72, 2);
     rect(60, 8, 38, 6, red);
     rect(98, 8, 38, 6, blue);
     silhouette('#ffdca540', -123, 5, 0, 30, 35, 66, -123, 69);

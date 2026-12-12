@@ -164,7 +164,7 @@ function moveInquiry() {
       f = reduced ? 1 : clamp((t - q.last) / walkDuration, 0, 1);
     q.face = x > q.x ? 'right' : x < q.x ? 'left' : y < q.y ? 'up' : 'down';
     if (f < 1) {
-      q.walk = [q.x + (x - q.x) * f, q.y + (y - q.y) * f, f, stridePhase(q.x, q.y, f)];
+      q.walk = [q.x + (x - q.x) * f, q.y + (y - q.y) * f, f];
       return;
     }
     q.walk = null;
@@ -254,7 +254,14 @@ function inquiryOverlay() {
     const start = y + (memory ? 123 : 55);
     const inset = c.speaker != null && !memory ? 84 : 0;
     if (inset) {
-      speakerPortrait(c.speaker, x + 14, start, 72, 84, true);
+      speakerPortrait(
+        c.speaker,
+        x + 14,
+        start,
+        72,
+        84,
+        c.speaker === 0 ? 2 : c.speaker === 4 && inquiry.place === 'archive' ? 1 : 0,
+      );
       center(cast[c.speaker][0], x + 50, start + 92, jade);
     }
     const used = paragraph(c.body, x + 15 + inset, start, w - 30 - inset, ink, 1, 'left', 3);

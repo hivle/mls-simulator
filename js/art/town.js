@@ -219,10 +219,10 @@ function drawTown() {
   }
   if (found('meet') && !morning)
     stageItem(queue, 10, 9, () => isoActor(1 - q.hero, 'down', null, 0));
-  stageItem(queue, a, b, () => isoActor(q.hero, q.face, q.walk?.[3] ?? null, 0, true), 1);
+  stageItem(queue, a, b, () => isoActor(q.hero, q.face, q.walk?.[2] ?? null, 0, true), 1);
   for (const [x, y] of q.route) diamond(...project(x, y), gold, 4);
   paintStage(queue);
-  showThrough(a, b, q.hero, q.face, q.walk?.[3] ?? null);
+  showThrough(a, b, q.hero, q.face, q.walk?.[2] ?? null);
   ctx.restore();
   if (outdoor && !morning && !reduced)
     for (let i = 0; i < 60; i++) {

@@ -231,7 +231,7 @@ function drawPuzzle(p) {
     );
   } else if (p.key === 'review') {
     const [claim, hint, answers, correct] = hearing[p.n];
-    speakerPortrait(11, cx - 139, y + 82, 32, 39, true);
+    speakerPortrait(11, cx - 139, y + 82, 32, 39);
     center('VALE   ' + (p.n + 1) + '/4      Focus  ' + (3 - p.errors), cx, y + 86, rust);
     paragraph(claim, cx + 15, y + 104, w - 82, ink, 1, 'center', 2);
     answers.forEach((answer, i) =>

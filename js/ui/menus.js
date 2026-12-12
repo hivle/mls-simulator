@@ -120,7 +120,7 @@ function talkBox() {
   const inset = id === null ? 14 : 92;
   if (id !== null) {
     depth(x + 9, y + 10, 74, 87, jade, 2);
-    speakerPortrait(id, x + 11, y + 12, 70, 83, true);
+    speakerPortrait(id, x + 11, y + 12, 70, 83, id === 4 && i === 2 ? 1 : 0);
   }
   badgeText(name, x + inset, y + 10, jade);
   right(i + 1 + '/' + lines.length, x + w - 13, y + 13, trim);

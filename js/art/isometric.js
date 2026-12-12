@@ -140,6 +140,18 @@ function wallPanel(axis, windowed = false) {
     glow(6, -32, 45, 0.24);
   } else block(-0.5, -0.31, 47, 1, 0.04, 2, '#bdd7d2');
 }
+// Each leaf is flush with its adjoining wall. Gate panels run along the other axis.
+function wardDoor(west, first) {
+  if (west) ctx.scale(-1, 1);
+  block(-0.5, -0.48, 0, 1, 0.15, 53, '#91aab2', '#253e51');
+  block(-0.46, -0.33, 1, 0.92, 0.045, 49, '#9bbbc2', '#577d8b');
+  block(-0.44, -0.28, 4, 0.88, 0.02, 6, steel, '#3c5966');
+  block(-0.37, -0.28, 24, 0.74, 0.02, 21, ink, ink);
+  block(-0.33, -0.25, 25, 0.66, 0.02, 19, glass, '#274b60');
+  block(-0.28, -0.22, 28, 0.14, 0.02, 15, steel, '#64929c');
+  block(first ? 0.32 : -0.4, -0.25, 14, 0.09, 0.07, 12, white, '#f7e9cf');
+  block(-0.32, -0.27, 17, 0.64, 0.035, 3, '#ba6254', red);
+}
 function floorLamp() {
   block(-0.18, -0.18, 0, 0.36, 0.36, 5, mid);
   rect(-2, -51, 4, 48, '#192b41');

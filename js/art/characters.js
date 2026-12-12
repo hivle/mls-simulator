@@ -3,7 +3,7 @@
 // name, complexion, hair, scrub colour, silhouette
 const cast = [
   ['Alex', '#f3a45c', '#623620', '#087578', 'sweep'],
-  ['Jo', '#b26937', '#372324', '#883653', 'bun'],
+  ['Jo', '#a75c36', '#291c26', '#883653', 'bun'],
   ['Ren', '#ffbd76', '#21202b', '#27548c', 'bob'],
   ['Sam', '#ca7d3f', '#372321', '#556e39', 'beard'],
   ['Dana', '#a95e32', '#524e55', '#19aeb4', 'twists'],
@@ -72,6 +72,17 @@ function drawProfile(p, back, blink, speaking) {
     rect(-8, y + 1, 6, 4, hair);
     if (cut === 'twists')
       for (let i = 0; i < 3; i++) line(-8 + i * 2, y + 5, -5 + i * 2, y + 1, '#a19a95');
+  }
+  if (p.id === 1) {
+    for (const [x, y] of [
+      [-7, 1],
+      [-4, 0],
+      [-9, 4],
+      [-7, 6],
+      [-5, 4],
+    ])
+      depth(x - 2, y, 6, 5, hair, 2);
+    rect(-8, 2, 3, 1, glint);
   }
   if (cut === 'pony') {
     shape(hair, -3, 5, -8, 2, -10, 4, -10, 10, -8, 12, -10, 19, -6, 15, -6, 8);

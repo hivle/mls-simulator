@@ -59,11 +59,8 @@ function wardTile(x, y, queue) {
         block(-0.5, -0.5, 0, 1, 1, 13, '#547284', '#25405a');
         return;
       }
-      if (closed) {
-        block(-0.5, -0.5, 0, 1, 1, 39, trim);
-        block(-0.44, 0.51, 11, 0.88, 0.04, 21, glass, glass);
-        block(-0.3, 0.55, 18, 0.6, 0.04, 4, red, red);
-      } else wallPanel(west ? 'west' : 'north', (x + y) % 5 < 2);
+      if (closed) wardDoor(code === 'G', code === 'G' ? y === 12 : x === 7);
+      else wallPanel(west ? 'west' : 'north', (x + y) % 5 < 2);
     });
   } else if (code === '=') {
     const data = hospitalProps.get(y * cols + x);
@@ -82,7 +79,7 @@ function scene() {
   const f = motion ? clamp((t - motion.start) / motion.duration, 0, 1) : 1;
   const x = motion ? motion.x + (S.x - motion.x) * f : S.x,
     y = motion ? motion.y + (S.y - motion.y) * f : S.y;
-  const phase = motion && !reduced ? stridePhase(motion.x, motion.y, f) : null;
+  const phase = motion && !reduced ? f : null;
   track(x, y, 15);
   const queue = [];
   ctx.save();

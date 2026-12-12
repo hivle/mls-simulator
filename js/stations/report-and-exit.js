@@ -42,6 +42,7 @@ function callGame(a, { x, y, w, cx }, hint, c) {
     const lines = [c.patient, c.mrn, c.result],
       labels = ['Name', 'ID', 'Message'];
     center('Your report', x + w * 0.34, y + 74, jade);
+    speakerPortrait(5, x + w - 39, y + 62, 26, 26, 1);
     center('Read-back', x + w * 0.755, y + 74, mid);
     lines.forEach((v, i) => {
       const b = y + 89 + i * 36,

@@ -120,6 +120,8 @@ window.addEventListener('resize', () => {
   resize();
   render();
 });
+for (const key of ['leads', 'cast'])
+  document.getElementById(key)?.addEventListener?.('load', render);
 resize();
 restore();
 render();

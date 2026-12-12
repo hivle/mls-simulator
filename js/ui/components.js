@@ -79,7 +79,7 @@ function header() {
   rect(0, 0, W, 29, ink);
   rect(0, 29, W, 2, dark);
   rect(0, 30, W, 1, '#4c717c');
-  avatar(S.hero, 16, 5, 1, equipped() ? 3 : 0);
+  speakerPortrait(S.hero, 4, 3, 23, 23);
   text(room(S.x, S.y), 31, 5, paper);
   text(clock(), 31, 16, teal);
   const u = round(W / 2) - 33;

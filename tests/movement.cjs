@@ -37,8 +37,8 @@ for (const [x, y] of [
 for (const back of [true, false]) {
   const { x, y } = run('footPose(0.75,true,' + back + ')');
   const next = run('footPose(1,true,' + back + ')');
-  assert.equal(next.x - x, -14);
-  assert.ok(Math.abs(next.y - y - (back ? 7 : -7)) <= 0.5);
+  assert.equal(next.x - x, -7);
+  assert.ok(Math.abs(next.y - y - (back ? 3.5 : -3.5)) <= 0.5);
 }
 run('openInquiry(0);render()');
 assert.equal(run('inquiry.card.speaker'), 2);
@@ -54,7 +54,7 @@ assert.ok(Math.abs(run('inquiry.walk[0]+inquiry.walk[1]') - start) < 0.2);
 const prior = run('JSON.stringify(inquiry.walk)');
 press('Slides');
 assert.equal(run('JSON.stringify(inquiry.walk)'), prior);
-tick(2500);
+tick(6000);
 assert.equal(run('inquiry.card.title'), 'A missing link');
 press('Close');
 key('KeyE');
@@ -62,11 +62,25 @@ tick(60);
 assert.equal(run('inquiry.card.title'), 'A missing link');
 run('inquiry.card=null;travel("market");render()');
 key('ArrowLeft');
-tick(280);
+tick(560);
 assert.equal(run('inquiry.x'), 7);
 key('KeyE');
 tick(60);
 assert.equal(run('inquiry.card.speaker'), 8);
+const lab = load(390, 844);
+lab.run('begin();openStation("micro");render()');
+const initial = lab.run('activity.patterns[0]');
+lab.press('Magnify illustration');
+assert.ok(lab.run('activity.magnified'));
+assert.equal(lab.run('buttons.some(b=>b.id.startsWith("Image "))'), false);
+lab.press('Close zoom');
+assert.equal(lab.run('activity.patterns[0]'), initial);
+assert.equal(lab.run('activity.n'), 0);
+assert.equal(lab.run('fields.size'), 4);
+assert.equal(lab.run('portraitTile(0,2)[2]'), 2);
+assert.equal(lab.run('portraitTile(1,1)[2]'), 4);
+assert.equal(lab.run('portraitTile(5,1)[2]'), 14);
+console.log('Passed magnifier and portrait selection');
 console.log(
   'Passed both bedside visits, wall stability, planted feet, town redirects, overlays, collision and speaker checks',
 );

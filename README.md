@@ -4,7 +4,7 @@ A two-lead hospital mystery with an isometric hospital, a walkable town and nine
 
 ## Play
 
-Download the repository using **Code → Download ZIP**, extract it and open **index.html** in Chrome or Edge. Keep the CSS and JS directories beside it. Saves are local to the browser and address.
+Download the repository using **Code → Download ZIP**, extract it and open **index.html** in Chrome or Edge. Keep the assets, CSS and JS directories beside it. Saves are local to the browser and address.
 
 - Choose Alex for Hematology or Jo for Chemistry. Use **Menu → Title screen → Switch lead** to change routes. Each shift has its own checkpoint. An interrupted station restarts at its beginning.
 - Walk with WASD or the arrow keys, or tap a floor tile. Use **E** to interact, **Q** to follow the objective, **J** for notes, **M** for the map and **Esc** to go back. Tab and Enter select buttons.
@@ -16,6 +16,7 @@ Download the repository using **Code → Download ZIP**, extract it and open **i
 
 | Folder | What lives there |
 | --- | --- |
+| [assets/portraits](assets/portraits/) | Dialogue portraits and alternate poses. Each tile is 160 pixels square. |
 | [js/art](js/art/) | [Cast](js/art/characters.js), [walking sprites](js/art/ward-actors.js), [portraits](js/art/dialogue.js), [patient bed](js/art/patient-bed.js), [projection and lighting](js/art/isometric.js), [bench equipment](js/art/fixtures.js), [blood cells](js/art/blood-cells.js), [town interiors](js/art/town.js), [street facades](js/art/streets.js) and [cutaways](js/art/story-panels.js) |
 | [js/hospital](js/hospital/) | Floor plan, pathfinding, access rules and scene composition |
 | [js/story](js/story/) | Clinical cases, shift progression, evidence and location actions. Contains spoilers. |

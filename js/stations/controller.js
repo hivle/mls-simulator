@@ -141,6 +141,7 @@ function station() {
       exitGame(a, o, hint);
       break;
   }
+  if (a.id === 'micro' && a.magnified) return;
   if (a.done) {
     buttons.length = locked;
     const elapsed = (t - a.solvedAt) / 850;

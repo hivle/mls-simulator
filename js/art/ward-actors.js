@@ -1,21 +1,18 @@
 'use strict';
-// Map sprites share the cast palette with the portraits. One tile is one step.
-// Tile parity keeps the same foot planted across consecutive moves.
-const walkDuration = 260;
-function stridePhase(x, y, f) {
-  return (((x + y) % 2) + f) / 2;
-}
+// One tile is a full stride. For half a cycle the planted shoe moves
+// 14 pixels across and 7 down the screen, offsetting the camera exactly.
+const walkDuration = 540;
 const wardFrames = new Map();
 function footPose(phase, near, back) {
   const side = near ? 1 : -1;
   const cycle = phase === null ? 0 : (phase + (near ? 0.25 : 0.75)) % 1;
   const swing = cycle > 0.5 ? Math.sin((cycle - 0.5) * 2 * Math.PI) : 0;
-  const travel = phase === null ? 0 : 14 - 56 * Math.min(cycle, 1 - cycle);
+  const travel = phase === null ? 0 : 7 - 28 * Math.min(cycle, 1 - cycle);
   return {
     x: round((back ? 3 : -3) * side + travel),
-    y: round(66 + side * 2 + (back ? -0.5 : 0.5) * travel - 5 * swing),
+    y: round(66 + side * 2 + (back ? -0.5 : 0.5) * travel - 3 * swing),
     bend: round(4 * swing),
-    reach: round(-travel * 0.66),
+    reach: round(-travel * 0.88),
   };
 }
 function drawWardFrame(p, back, phase) {
@@ -54,10 +51,11 @@ function drawWardFrame(p, back, phase) {
   }
   function arm(near) {
     const { reach } = footPose(phase, near, back);
-    const shoulder = near !== back ? -10 : 9;
+    const shoulder = (near !== back ? -9 : 8) + round(reach * 0.18);
+    const drop = near ? 2 : -2;
     const elbow = shoulder + round(reach / 2) - 1,
       hand = shoulder + reach + 2;
-    const end = 42 - Math.abs(round(reach / 3));
+    const end = 41 + drop - Math.abs(round(reach / 3));
     const skin = p.gloves ? '#74cdd6' : near ? p.skin : p.shade;
     poly(p.coat ? shadow : skin, elbow - 3, 29, elbow + 3, 29, hand + 2, end, hand - 2, end);
     depth(hand - 2, end - 1, 5, 6, skin, 2);
@@ -65,9 +63,9 @@ function drawWardFrame(p, back, phase) {
     poly(
       near ? lit : shadow,
       shoulder + 1,
-      18,
+      18 + drop,
       shoulder + 4,
-      22,
+      22 + drop,
       elbow + 4,
       31,
       elbow - 4,
@@ -78,7 +76,7 @@ function drawWardFrame(p, back, phase) {
     if (near) {
       if (p.coat) poly(lit, elbow - 3, 29, elbow, 29, hand, end, hand - 2, end);
       poly(shadow, shoulder + 1, 22, shoulder + 4, 23, elbow + 4, 31, elbow, 31);
-      rect(shoulder - 2, 21, 3, 2, edgeLight);
+      rect(shoulder - 2, 21 + drop, 3, 2, edgeLight);
       rect(elbow - 4, 30, 7, 1, p.coat ? '#b4c6c7' : p.deep);
     }
   }
@@ -126,8 +124,25 @@ function drawWardFrame(p, back, phase) {
     rect(-4, 17, 8, 2, p.deep);
   }
   arm(true);
-  ctx.translate(1, 1);
+  ctx.translate(1, 0);
+  ctx.scale(1.15, 1.12);
   drawProfile(p, back, false, false);
+  const { root, hair, glint } = p;
+  if (p.id < 2) {
+    poly(root, -6, 9, -7, 5, -5, 2, 0, 0, 5, 1, 7, 4, 6, 7, 2, 6, -2, 8, -3, 11);
+    poly(hair, -6, 6, -4, 2, 0, 1, 5, 2, 6, 4, 2, 4, -2, 7);
+    poly(glint, -6, 5, -3, 2, 2, 1, 4, 2, 0, 3);
+    if (p.id === 0) {
+      poly(hair, -7, 4, -2, 3, 4, 0, 8, 2, 7, 5, 5, 4, 3, 7, 2, 5, -3, 7);
+      rect(-3, 3, 5, 1, glint);
+    }
+    if (!back) {
+      rect(2, 9, 1, 1, root);
+      rect(5, 9, 1, 1, root);
+      rect(3, 12, 2, 1, p.shade);
+      if (p.id === 1) rect(-2, 11, 1, 1, gold);
+    }
+  }
   if (back) {
     rect(4, 9, 2, 3, p.shade);
     rect(5, 8, 1, 2, p.skin);

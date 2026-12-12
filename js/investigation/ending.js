@@ -11,8 +11,8 @@ function drawFinale(type) {
   if (type === 'credits') {
     center('THE CONTROL GROUP', cx, y + 25, white, 2);
     center('Riverside General   /   Site 07', cx, y + 62, teal);
-    person(0, cx - 33, y + 155, 'right', 0, 0, 2);
-    person(1, cx + 33, y + 155, 'left', 0, 0, 2);
+    speakerPortrait(0, cx - 85, y + 76, 80, 80, 2);
+    speakerPortrait(1, cx + 5, y + 76, 80, 80, 2);
     center('Alex and Jo    /    Ren and Sam', cx, y + 171, paper);
     center('Mira, Dana and the night team', cx, y + 188, paper);
     center(
